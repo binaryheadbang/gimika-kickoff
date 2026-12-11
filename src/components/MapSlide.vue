@@ -311,7 +311,7 @@ defineExpose({ reset, stepMethod })
       <section v-if="showMethod && currentStep" id="work-sequence" ref="methodSequence" class="work-sequence" aria-labelledby="method-sequence-title">
         <div v-if="currentStep.figures" :key="currentStep.title" class="sequence-visual sequence-figures">
           <figure v-for="figure in currentStep.figures" :key="figure.src">
-            <img :src="figure.src" :alt="figure.caption" />
+            <div class="sequence-picture"><img :src="figure.src" :alt="figure.caption" /></div>
             <figcaption>{{ figure.caption }}</figcaption>
           </figure>
         </div>

@@ -12,18 +12,18 @@ import { project, slides, workScope } from './deck'
 const indexFromHash = () => slides.findIndex(({ id }) => location.hash === '#' + id)
 const active = ref(Math.max(0, indexFromHash()))
 const stage = ref(null)
-const deckShell = ref(null)
 const fitLandscape = matchMedia('(orientation: landscape) and (pointer: coarse)')
-let deckObserver
+let stageObserver
 
-function fitDeck() {
-  const deck = deckShell.value
-  const viewport = deck?.parentElement
-  if (!viewport || !deck || !fitLandscape.matches || !deck.offsetHeight) return
+function fitStage() {
+  const content = stage.value
+  const viewport = content?.parentElement
+  if (!viewport || !fitLandscape.matches || !content.offsetHeight) return
 
-  const widthScale = (viewport.clientWidth - 2) / deck.offsetWidth
-  const heightScale = (viewport.clientHeight - 2) / deck.offsetHeight
-  deck.style.setProperty('--deck-fit', Math.min(1, widthScale, heightScale))
+  const widthScale = Math.min(1, (viewport.clientWidth - 2) / content.offsetWidth)
+  const availableHeight = viewport.clientHeight - 2
+  content.style.setProperty('--stage-fit-height', availableHeight / widthScale + 'px')
+  content.style.setProperty('--stage-fit', Math.min(widthScale, availableHeight / content.offsetHeight))
 }
 const mapSlide = ref(null)
 const fullscreen = ref(false)
@@ -97,11 +97,11 @@ async function toggleFullscreen() {
 }
 
 onMounted(() => {
-  deckObserver = new ResizeObserver(fitDeck)
-  deckObserver.observe(deckShell.value.parentElement)
-  deckObserver.observe(deckShell.value)
-  fitLandscape.addEventListener('change', fitDeck)
-  fitDeck()
+  stageObserver = new ResizeObserver(fitStage)
+  stageObserver.observe(stage.value.parentElement)
+  stageObserver.observe(stage.value)
+  fitLandscape.addEventListener('change', fitStage)
+  fitStage()
   window.addEventListener('hashchange', syncSlide)
   window.addEventListener('keydown', onKey)
   document.addEventListener('fullscreenchange', syncFullscreen)
@@ -109,8 +109,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  deckObserver?.disconnect()
-  fitLandscape.removeEventListener('change', fitDeck)
+  stageObserver?.disconnect()
+  fitLandscape.removeEventListener('change', fitStage)
   slideAnimation?.revert()
   window.removeEventListener('hashchange', syncSlide)
   window.removeEventListener('keydown', onKey)
@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
       <p>Gunakan posisi lanskap untuk melihat presentasi.</p>
     </div>
   </section>
-  <div ref="deckShell" class="deck-shell">
+  <div class="deck-shell">
     <header class="masthead">
       <a class="brand" href="#opening" @click.prevent="goTo(0)" aria-label="Gimika dan InJourney Airports, kembali ke pembukaan">
         <img class="brand-gimika" :src="gimika" alt="Gimika" />
@@ -152,64 +152,66 @@ onBeforeUnmount(() => {
       </button>
     </header>
 
-    <main ref="stage" class="stage" :aria-label="slides[active].label">
-      <section v-if="active === 0" class="cover slide" aria-labelledby="cover-title">
-        <div class="cover-copy">
-          <p class="eyebrow" data-enter><span class="eyebrow-line"></span> KICKOFF MEETING</p>
-          <h1 id="cover-title" class="cover-title" data-enter>Perkuatan<br /><em>Dinding Talud</em></h1>
-          <p class="lede" data-enter>Pekerjaan saluran induk di area sisi udara dan sisi darat Bandara Soekarno-Hatta.</p>
-          <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
-          <div class="cover-action" data-enter>
-            <button class="primary-button" type="button" @click="goTo(1)">
-              Lihat detail proyek <ArrowRight :size="19" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <figure class="hero-art" data-enter>
-          <img :src="cover" alt="Foto udara terminal Bandara Internasional Soekarno-Hatta" data-art fetchpriority="high" />
-          <figcaption class="hero-caption">
-            <div class="hero-location">
-              <MapPin :size="20" aria-hidden="true" />
-              <div><strong>{{ project.airport }}</strong><span>{{ project.city }}</span></div>
+    <main class="stage-viewport" :aria-label="slides[active].label">
+      <div ref="stage" class="stage">
+        <section v-if="active === 0" class="cover slide" aria-labelledby="cover-title">
+          <div class="cover-copy">
+            <p class="eyebrow" data-enter><span class="eyebrow-line"></span> KICKOFF MEETING</p>
+            <h1 id="cover-title" class="cover-title" data-enter>Perkuatan<br /><em>Dinding Talud</em></h1>
+            <p class="lede" data-enter>Pekerjaan saluran induk di area sisi udara dan sisi darat Bandara Soekarno-Hatta.</p>
+            <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
+            <div class="cover-action" data-enter>
+              <button class="primary-button" type="button" @click="goTo(1)">
+                Lihat detail proyek <ArrowRight :size="19" aria-hidden="true" />
+              </button>
             </div>
-            <a href="https://commons.wikimedia.org/wiki/File:Soekarno-Hatta_Airport_aerial_view.jpg"
-              target="_blank" rel="noopener noreferrer">Gunawan Kartapranata · CC BY-SA 4.0</a>
-          </figcaption>
-        </figure>
-      </section>
+          </div>
 
-      <section v-else-if="active === 1" class="project-slide slide" aria-labelledby="project-title">
-        <div class="section-heading" data-enter>
-          <p class="eyebrow"><span class="eyebrow-line"></span> KONTRAK &amp; LINGKUP PEKERJAAN</p>
-          <h1 id="project-title">Detail <em>Proyek</em></h1>
-        </div>
-        <div class="project-grid">
-          <article class="contract-card" data-enter>
-            <div class="card-heading"><FileText :size="19" aria-hidden="true" /><h2>Administrasi Kontrak</h2></div>
-            <dl class="contract-fields">
-              <div class="spk-field"><dt>Nomor SPK</dt><dd>{{ project.spk }}</dd></div>
-              <div><dt>Periode pelaksanaan</dt><dd>{{ project.contractPeriod }}</dd></div>
-              <div><dt>Jangka waktu</dt><dd>{{ project.duration }}</dd></div>
-              <div><dt>Pemberi tugas</dt><dd>{{ project.owner }}</dd></div>
-              <div><dt>Kontraktor pelaksana</dt><dd>{{ project.contractor }}</dd></div>
-            </dl>
-          </article>
+          <figure class="hero-art" data-enter>
+            <img :src="cover" alt="Foto udara terminal Bandara Internasional Soekarno-Hatta" data-art fetchpriority="high" />
+            <figcaption class="hero-caption">
+              <div class="hero-location">
+                <MapPin :size="20" aria-hidden="true" />
+                <div><strong>{{ project.airport }}</strong><span>{{ project.city }}</span></div>
+              </div>
+              <a href="https://commons.wikimedia.org/wiki/File:Soekarno-Hatta_Airport_aerial_view.jpg"
+                target="_blank" rel="noopener noreferrer">Gunawan Kartapranata · CC BY-SA 4.0</a>
+            </figcaption>
+          </figure>
+        </section>
 
-          <article class="scope-card" data-enter>
-            <div class="card-heading"><ListChecks :size="19" aria-hidden="true" /><h2>Lingkup Pekerjaan</h2></div>
-            <p class="scope-location">Saluran induk di area sisi udara dan sisi darat.</p>
-            <ul class="scope-list">
-              <li v-for="item in workScope" :key="item">{{ item }}</li>
-            </ul>
-          </article>
-        </div>
-        <div data-enter><button class="text-button" type="button" @click="goTo(2)">Lihat jadwal pelaksanaan <ArrowRight :size="17" /></button></div>
-      </section>
+        <section v-else-if="active === 1" class="project-slide slide" aria-labelledby="project-title">
+          <div class="section-heading" data-enter>
+            <p class="eyebrow"><span class="eyebrow-line"></span> KONTRAK &amp; LINGKUP PEKERJAAN</p>
+            <h1 id="project-title">Detail <em>Proyek</em></h1>
+          </div>
+          <div class="project-grid">
+            <article class="contract-card" data-enter>
+              <div class="card-heading"><FileText :size="19" aria-hidden="true" /><h2>Administrasi Kontrak</h2></div>
+              <dl class="contract-fields">
+                <div class="spk-field"><dt>Nomor SPK</dt><dd>{{ project.spk }}</dd></div>
+                <div><dt>Periode pelaksanaan</dt><dd>{{ project.contractPeriod }}</dd></div>
+                <div><dt>Jangka waktu</dt><dd>{{ project.duration }}</dd></div>
+                <div><dt>Pemberi tugas</dt><dd>{{ project.owner }}</dd></div>
+                <div><dt>Kontraktor pelaksana</dt><dd>{{ project.contractor }}</dd></div>
+              </dl>
+            </article>
 
-      <TimelineSlide v-else-if="active === 2" />
+            <article class="scope-card" data-enter>
+              <div class="card-heading"><ListChecks :size="19" aria-hidden="true" /><h2>Lingkup Pekerjaan</h2></div>
+              <p class="scope-location">Saluran induk di area sisi udara dan sisi darat.</p>
+              <ul class="scope-list">
+                <li v-for="item in workScope" :key="item">{{ item }}</li>
+              </ul>
+            </article>
+          </div>
+          <div data-enter><button class="text-button" type="button" @click="goTo(2)">Lihat jadwal pelaksanaan <ArrowRight :size="17" /></button></div>
+        </section>
 
-      <MapSlide v-else ref="mapSlide" />
+        <TimelineSlide v-else-if="active === 2" />
+
+        <MapSlide v-else ref="mapSlide" />
+      </div>
     </main>
 
     <footer class="deck-footer">
