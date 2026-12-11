@@ -12,6 +12,19 @@ import { project, slides, workScope } from './deck'
 const indexFromHash = () => slides.findIndex(({ id }) => location.hash === '#' + id)
 const active = ref(Math.max(0, indexFromHash()))
 const stage = ref(null)
+const deckShell = ref(null)
+const fitLandscape = matchMedia('(orientation: landscape) and (pointer: coarse)')
+let deckObserver
+
+function fitDeck() {
+  const deck = deckShell.value
+  const viewport = deck?.parentElement
+  if (!viewport || !deck || !fitLandscape.matches || !deck.offsetHeight) return
+
+  const widthScale = (viewport.clientWidth - 2) / deck.offsetWidth
+  const heightScale = (viewport.clientHeight - 2) / deck.offsetHeight
+  deck.style.setProperty('--deck-fit', Math.min(1, widthScale, heightScale))
+}
 const mapSlide = ref(null)
 const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
@@ -84,6 +97,11 @@ async function toggleFullscreen() {
 }
 
 onMounted(() => {
+  deckObserver = new ResizeObserver(fitDeck)
+  deckObserver.observe(deckShell.value.parentElement)
+  deckObserver.observe(deckShell.value)
+  fitLandscape.addEventListener('change', fitDeck)
+  fitDeck()
   window.addEventListener('hashchange', syncSlide)
   window.addEventListener('keydown', onKey)
   document.addEventListener('fullscreenchange', syncFullscreen)
@@ -91,6 +109,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  deckObserver?.disconnect()
+  fitLandscape.removeEventListener('change', fitDeck)
   slideAnimation?.revert()
   window.removeEventListener('hashchange', syncSlide)
   window.removeEventListener('keydown', onKey)
@@ -109,7 +129,7 @@ onBeforeUnmount(() => {
       <p>Gunakan posisi lanskap untuk melihat presentasi.</p>
     </div>
   </section>
-  <div class="deck-shell">
+  <div ref="deckShell" class="deck-shell">
     <header class="masthead">
       <a class="brand" href="#opening" @click.prevent="goTo(0)" aria-label="Gimika dan InJourney Airports, kembali ke pembukaan">
         <img class="brand-gimika" :src="gimika" alt="Gimika" />

@@ -317,3 +317,19 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   .schedule-table .schedule-subwork th { padding-left: 14px; }
   .schedule-month span { height: 8px; }
 }
+
+@media (orientation: landscape) and (pointer: coarse) {
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  #app { position: fixed; inset: 0; height: 100dvh; overflow: clip; }
+  .deck-shell {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1120px;
+    min-height: 0;
+    margin: 0;
+    padding-inline: 30px;
+    transform: translate(-50%, -50%) scale(var(--deck-fit, 1));
+  }
+  .schedule-scroll { overflow: clip; }
+}
