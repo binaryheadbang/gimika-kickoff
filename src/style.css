@@ -180,7 +180,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   .hero-art { height: clamp(340px, 60vh, 550px); }
 }
 
-@media (max-width: 710px) {
+@media (max-width: 710px) and (orientation: portrait) {
   .deck-shell { padding-inline: clamp(16px, 4.7vw, 27px); }
   .masthead { grid-template-columns: 1fr auto; gap: 12px 6px; padding-block: 14px; }
   .tabs { grid-column: 1 / -1; justify-self: start; grid-row: 2; max-width: 100%; }
@@ -230,10 +230,10 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .schedule-table .schedule-peak { background: #d4e8ff; color: var(--blue); font-weight: 800; }
 .schedule-legend { display: flex; align-items: center; gap: 7px; }
 .schedule-legend span { width: 13px; height: 8px; border-radius: 3px; background: var(--blue); }
-@media (max-width: 710px) {
+@media (max-width: 710px) and (orientation: portrait) {
   .tabs { overflow-x: auto; }
 }
-@media (max-width: 370px) {
+@media (max-width: 370px) and (orientation: portrait) {
   .tabs button { padding-inline: 6px; font-size: 11px; }
 }
 
@@ -270,7 +270,50 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .sequence-figures img { display: block; width: 100%; height: auto; max-height: min(54vh, 520px); object-fit: contain; background: #e4effa; border-radius: 8px; }
 .sequence-figures figcaption { padding-top: 4px; color: var(--muted); font-size: 12px; }
 
-@media (max-width: 710px) {
+@media (max-width: 710px) and (orientation: portrait) {
   .work-sequence { grid-template-columns: minmax(0, 1fr); }
   .sequence-placeholder { min-height: clamp(140px, 45vw, 240px); }
+}
+
+.rotate-prompt { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .deck-shell { display: none; }
+  .rotate-prompt { display: grid; min-height: 100svh; place-items: center; padding: 28px; text-align: center; }
+  .rotate-prompt h1 { margin: 14px 0 6px; font: 700 clamp(23px, 6vw, 32px)/1.1 var(--display); }
+  .rotate-prompt p { color: var(--muted); font-size: 15px; }
+  .rotate-illustration { display: inline-flex; align-items: start; gap: 5px; color: var(--blue); }
+  .rotate-illustration svg:first-child { transform: rotate(-25deg); }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px) {
+  .deck-shell { padding-inline: 3.5vw; }
+  .masthead { min-height: 47px; gap: 8px; }
+  .masthead .brand-gimika { width: clamp(55px, 10vw, 84px); }
+  .masthead .brand-injourney { width: clamp(46px, 8vw, 76px); }
+  .masthead .brand-divider { height: 25px; }
+  .masthead .tabs button { padding: 5px clamp(5px, 1vw, 10px); font-size: 11px; }
+  .present-button { min-height: 31px; padding-inline: 8px; font-size: 11px; }
+  .present-button svg { width: 13px; }
+  .stage, .stage:has(.map-slide) { padding-block: 12px; }
+  .deck-footer { min-height: 42px; }
+  .arrow-button { width: 32px; height: 32px; }
+  .cover-title { font-size: clamp(30px, 6.1vw, 66px); margin-block: 10px; }
+  .lede { font-size: clamp(12px, 2.2vw, 17px); }
+  .project-period, .cover-action { margin-top: 12px; }
+  .primary-button { min-height: 37px; }
+  .hero-art { height: clamp(175px, calc(100svh - 120px), 400px); border-radius: 16px; }
+  .project-slide .section-heading h1 { font-size: clamp(30px, 5.4vw, 52px); }
+  .project-slide, .map-slide, .schedule-slide { gap: 9px; }
+  .contract-card, .scope-card, .map-info, .work-sequence { padding: 12px; }
+  .contract-fields { margin-top: 11px; }
+  .contract-fields > div { padding-block: 7px; }
+  .scope-list { margin-top: 10px; }
+  .scope-list li { padding-block: 6px; }
+  .map-panel { grid-template-columns: minmax(0, 2fr) minmax(195px, 1fr); border-radius: 13px; }
+  .work-sequence { grid-template-columns: minmax(0, 2.35fr) minmax(190px, 1fr); gap: 12px; }
+  .sequence-placeholder { min-height: 155px; }
+  .schedule-table { min-width: 0; font-size: clamp(9px, 1.48vw, 14px); }
+  .schedule-table th, .schedule-table td { padding: 4px 2px; }
+  .schedule-table th:first-child { white-space: normal; padding-left: 7px; }
+  .schedule-table .schedule-subwork th { padding-left: 14px; }
+  .schedule-month span { height: 8px; }
 }

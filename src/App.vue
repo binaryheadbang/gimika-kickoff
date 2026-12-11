@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize, Smartphone, RotateCw } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
 import MapSlide from './components/MapSlide.vue'
@@ -99,6 +99,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <section class="rotate-prompt" aria-labelledby="rotate-title">
+    <div>
+      <div class="rotate-illustration" aria-hidden="true">
+        <Smartphone :size="54" :stroke-width="1.6" />
+        <RotateCw :size="25" :stroke-width="1.8" />
+      </div>
+      <h1 id="rotate-title">Putar perangkat Anda</h1>
+      <p>Gunakan posisi lanskap untuk melihat presentasi.</p>
+    </div>
+  </section>
   <div class="deck-shell">
     <header class="masthead">
       <a class="brand" href="#opening" @click.prevent="goTo(0)" aria-label="Gimika dan InJourney Airports, kembali ke pembukaan">
