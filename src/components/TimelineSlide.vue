@@ -5,9 +5,11 @@ import { project } from '../deck'
 import { schedule } from '../timeline'
 
 // The contract starts in late October. Combine that partial month with November.
-const months = ['Okt–Nov', ...schedule.months.slice(2)]
-const rows = schedule.rows.map((row) => ({
+const months = Array.from({ length: schedule.months.length - 1 }, (_, index) => 'Bulan ' + (index + 1))
+const barColors = ['#278578', '#5368b6', '#a6642f', '#c28848', '#8570a6', '#397f9a', '#ac6276', '#609057', '#755592']
+const rows = schedule.rows.map((row, index) => ({
   ...row,
+  color: barColors[index],
   start: Math.max(0, row.start - 1),
   end: row.start + row.months - 2,
 }))
@@ -49,7 +51,7 @@ onBeforeUnmount(() => animation?.revert())
 </script>
 
 <template>
-  <section class="schedule-slide slide" aria-labelledby="schedule-title">
+  <section class="schedule-slide slide" :style="{ '--schedule-colors': barColors.join(', ') }" aria-labelledby="schedule-title">
     <header class="section-heading schedule-heading" data-enter>
       <div>
         <p class="eyebrow"><span class="eyebrow-line"></span> RENCANA PELAKSANAAN</p>
@@ -70,7 +72,7 @@ onBeforeUnmount(() => animation?.revert())
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in rows" :key="row.label" :class="{ 'schedule-subwork': row.nested }">
+          <tr v-for="row in rows" :key="row.label" :style="{ '--schedule-bar': row.color }" :class="{ 'schedule-subwork': row.nested }">
             <th scope="row">{{ row.label }}</th>
             <td v-for="(_, month) in months" :key="month" class="schedule-month"
               :aria-label="month >= row.start && month <= row.end ? 'Pekerjaan direncanakan' : 'Tidak terjadwal'">

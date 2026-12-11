@@ -219,18 +219,23 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .schedule-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: white; }
 .schedule-table { width: 100%; min-width: 1050px; border-collapse: collapse; font-size: clamp(15px, 1.2vw, 18px); font-variant-numeric: tabular-nums; }
 .schedule-table th, .schedule-table td { padding: 8px 5px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
-.schedule-table th:first-child { text-align: left; padding-left: 12px; }
+.schedule-table th[scope="row"], .schedule-table th[rowspan] { text-align: left; padding-left: 12px; }
 .schedule-table thead, .schedule-table tfoot { background: #eaf3fc; }
+.schedule-table thead th:not([rowspan]) { font-size: .85em; }
+.schedule-table thead th:not([rowspan]), .schedule-table tfoot td { border-left: 1px solid #e1eaf3; }
+.schedule-table thead tr:first-child th:last-child,
+.schedule-table thead tr:last-child th:nth-child(3),
+.schedule-table tbody td:nth-child(4),
+.schedule-table tfoot td:nth-child(4) { border-left-color: #cbdbea; }
 .schedule-table tbody tr:not(.schedule-subwork) { background: #f6faff; font-weight: 750; }
 .schedule-table .schedule-subwork th { padding-left: 24px; font-weight: 550; }
 .schedule-table .schedule-month { width: 5%; padding-inline: 0; border-left: 1px solid #e1eaf3; }
-.schedule-month span { display: block; height: 12px; background: var(--blue); margin-inline: -1px; }
-.schedule-subwork .schedule-month span { background: #77aee1; }
+.schedule-month span { display: block; height: 12px; background: var(--schedule-bar); margin-inline: -1px; }
 .schedule-month .bar-start { margin-left: 4px; border-radius: 5px 0 0 5px; }
 .schedule-month .bar-end { margin-right: 4px; border-radius: 0 5px 5px 0; }
 .schedule-table .schedule-peak { background: #d4e8ff; color: var(--blue); font-weight: 800; }
 .schedule-legend { display: flex; align-items: center; gap: 7px; }
-.schedule-legend span { width: 13px; height: 8px; border-radius: 3px; background: var(--blue); }
+.schedule-legend span { width: 24px; height: 8px; border-radius: 3px; background: linear-gradient(90deg, var(--schedule-colors)); }
 @media (max-width: 710px) and (orientation: portrait) {
   .tabs { overflow-x: auto; }
 }
@@ -319,7 +324,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   .sequence-placeholder { min-height: 155px; }
   .schedule-table { min-width: 0; font-size: clamp(9px, 1.48vw, 14px); }
   .schedule-table th, .schedule-table td { padding: 4px 2px; }
-  .schedule-table th:first-child { white-space: normal; padding-left: 7px; }
+  .schedule-table th[scope="row"], .schedule-table th[rowspan] { white-space: normal; padding-left: 7px; }
   .schedule-table .schedule-subwork th { padding-left: 14px; }
   .schedule-month span { height: 8px; }
 }
