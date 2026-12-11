@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460">
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M30 0H0V30" fill="none" stroke="#c4d8ea" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="460" fill="#edf5fc"/>
+  <rect width="1000" height="460" fill="url(#grid)" opacity=".66"/>
+  <path d="M40 22C79 77 56 114 71 154S130 237 87 283 85 388 129 455M930 0C883 95 934 122 919 182 905 235 952 289 943 342S915 426 957 460" fill="none" stroke="#c0dceb" stroke-width="7"/>
+  <path d="M95 155 768 34 848 73 882 149 889 284 816 344 792 423 661 438 167 420 120 328Z" fill="#dceaf6" stroke="#93b3d1" stroke-width="2" stroke-dasharray="7 7"/>
+  <path d="M140 350 845 227M121 249 812 119M235 186 741 89" fill="none" stroke="#bdd2e8" stroke-width="9" stroke-linecap="round"/>
+  <g fill="none" stroke="#a6c0da" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+    <path d="m235 186 11 40m133-62 10 40m118-64 9 39m122-64 10 39m93-65 10 41"/>
+    <path d="m216 226 10 35 35 19 118-22m14-73 14 52 94-14 71 19 130-40-11-51m-486 171 17 25 158-29m256-92 18 47 125-24-6-39m-261 75 7 33m-206 10 9 38m371-109 5 34"/>
+    <path d="M109 415c166-32 208-26 324-33 72-3 83-43 142-48 96-10 121 18 170 5 59-15 107-49 159-45" stroke="#92afcd" stroke-width="4"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="m212 161 553-104" stroke="#1a5ab1" stroke-width="22"/>
+    <path d="m113 222 690-128m-655 250 707-131" stroke="#6886aa" stroke-width="15"/>
+    <path d="m216 160 545-102m-645 164 683-127m-647 248 699-129" stroke="#fff" stroke-width="1.5" stroke-dasharray="11 8"/>
+  </g>
+  <g fill="#fff" stroke="#8daed0" stroke-width="2">
+    <path d="m322 273 24-17 35 3 16 16-16 9-17-12-12 3-15 11z"/>
+    <path d="m412 320 23-20 38-6 26 10-8 13-20-7-23 4-23 16z"/>
+    <rect x="559" y="246" width="90" height="22" rx="6" transform="rotate(-13 604 257)"/>
+  </g>
+  <g fill="#315479" font-family="sans-serif" font-weight="700" font-size="15">
+    <text x="247" y="135">06 / 24</text>
+    <text x="126" y="204">07L / 25R</text>
+    <text x="150" y="324">07R / 25L</text>
+    <text x="312" y="302">T2</text><text x="452" y="344">T1</text><text x="610" y="226">T3</text>
+  </g>
+  <g transform="translate(915 65)" fill="#315479" text-anchor="middle">
+    <text x="0" y="-12" font-family="sans-serif" font-size="14" font-weight="700">U</text>
+    <path d="M0 0 7 21 0 17-7 21Z"/>
+  </g>
+</svg>

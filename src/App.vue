@@ -1,0 +1,205 @@
+<script setup>
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize } from 'lucide-vue-next'
+import { gsap } from 'gsap'
+import TimelineSlide from './components/TimelineSlide.vue'
+import MapSlide from './components/MapSlide.vue'
+import cover from './assets/soekarno-hatta.webp'
+import gimika from './assets/gimika.png'
+import inJourney from './assets/injourney-airports.png'
+import { project, slides, workScope } from './deck'
+
+const indexFromHash = () => slides.findIndex(({ id }) => location.hash === '#' + id)
+const active = ref(Math.max(0, indexFromHash()))
+const stage = ref(null)
+const mapSlide = ref(null)
+const fullscreen = ref(false)
+const canPresent = document.fullscreenEnabled
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let slideAnimation
+
+function animateSlide() {
+  slideAnimation?.revert()
+  if (reduceMotion.matches || !stage.value) return
+
+  slideAnimation = gsap.context(() => {
+    const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } })
+    timeline.from('[data-enter]', {
+      opacity: 0,
+      y: 18,
+      duration: 0.58,
+      stagger: 0.075,
+      clearProps: 'opacity,transform',
+    })
+    const art = stage.value.querySelector('[data-art]')
+    if (art) {
+      timeline.from(art, { scale: 1.07, duration: 1.35, clearProps: 'transform' }, 0)
+    }
+  }, stage.value)
+}
+
+async function changeSlide(index) {
+  if (index < 0 || index >= slides.length || index === active.value) return
+  slideAnimation?.revert()
+  active.value = index
+  await nextTick()
+  animateSlide()
+}
+
+function goTo(index) {
+  if (index < 0 || index >= slides.length || index === active.value) return
+  history.pushState(null, '', '#' + slides[index].id)
+  changeSlide(index)
+}
+
+function syncSlide() {
+  changeSlide(Math.max(0, indexFromHash()))
+}
+
+function onKey(event) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+  const onControl = event.target.closest?.('button, a, input, select, textarea, [contenteditable="true"]')
+  if (event.target.closest?.('.schedule-scroll') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+  if (event.key === 'Escape' && mapSlide.value?.reset({ restoreFocus: true })) return
+  if (event.key === 'ArrowRight' || event.key === 'PageDown' || (event.code === 'Space' && !onControl)) {
+    event.preventDefault()
+    if (!mapSlide.value?.stepMethod(1)) goTo(active.value + 1)
+  }
+  if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+    event.preventDefault()
+    if (!mapSlide.value?.stepMethod(-1)) goTo(active.value - 1)
+  }
+}
+
+function syncFullscreen() {
+  fullscreen.value = Boolean(document.fullscreenElement)
+}
+
+async function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    await document.exitFullscreen()
+  } else {
+    await document.documentElement.requestFullscreen()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('hashchange', syncSlide)
+  window.addEventListener('keydown', onKey)
+  document.addEventListener('fullscreenchange', syncFullscreen)
+  animateSlide()
+})
+
+onBeforeUnmount(() => {
+  slideAnimation?.revert()
+  window.removeEventListener('hashchange', syncSlide)
+  window.removeEventListener('keydown', onKey)
+  document.removeEventListener('fullscreenchange', syncFullscreen)
+})
+</script>
+
+<template>
+  <div class="deck-shell">
+    <header class="masthead">
+      <a class="brand" href="#opening" @click.prevent="goTo(0)" aria-label="Gimika dan InJourney Airports, kembali ke pembukaan">
+        <img class="brand-gimika" :src="gimika" alt="Gimika" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <img class="brand-injourney" :src="inJourney" alt="InJourney Airports" />
+      </a>
+
+      <nav class="tabs" aria-label="Slide presentasi">
+        <button v-for="(slide, index) in slides" :key="slide.id" type="button"
+          :aria-current="active === index ? 'step' : undefined" @click="goTo(index)">
+          {{ slide.label }}
+        </button>
+      </nav>
+
+      <button v-if="canPresent" class="present-button" type="button"
+        @click="toggleFullscreen().catch(syncFullscreen)"
+        :aria-label="fullscreen ? 'Keluar layar penuh' : 'Layar penuh'">
+        <component :is="fullscreen ? Minimize : Expand" :size="16" />
+        <span>{{ fullscreen ? 'Keluar layar penuh' : 'Layar penuh' }}</span>
+      </button>
+    </header>
+
+    <main ref="stage" class="stage" :aria-label="slides[active].label">
+      <section v-if="active === 0" class="cover slide" aria-labelledby="cover-title">
+        <div class="cover-copy">
+          <p class="eyebrow" data-enter><span class="eyebrow-line"></span> KICKOFF MEETING</p>
+          <h1 id="cover-title" class="cover-title" data-enter>Perkuatan<br /><em>Dinding Talud</em></h1>
+          <p class="lede" data-enter>Pekerjaan saluran induk di area sisi udara dan sisi darat Bandara Soekarno-Hatta.</p>
+          <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
+          <div class="cover-action" data-enter>
+            <button class="primary-button" type="button" @click="goTo(1)">
+              Lihat detail proyek <ArrowRight :size="19" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <figure class="hero-art" data-enter>
+          <img :src="cover" alt="Foto udara terminal Bandara Internasional Soekarno-Hatta" data-art fetchpriority="high" />
+          <figcaption class="hero-caption">
+            <div class="hero-location">
+              <MapPin :size="20" aria-hidden="true" />
+              <div><strong>{{ project.airport }}</strong><span>{{ project.city }}</span></div>
+            </div>
+            <a href="https://commons.wikimedia.org/wiki/File:Soekarno-Hatta_Airport_aerial_view.jpg"
+              target="_blank" rel="noopener noreferrer">Gunawan Kartapranata · CC BY-SA 4.0</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section v-else-if="active === 1" class="project-slide slide" aria-labelledby="project-title">
+        <div class="section-heading" data-enter>
+          <p class="eyebrow"><span class="eyebrow-line"></span> KONTRAK &amp; LINGKUP PEKERJAAN</p>
+          <h1 id="project-title">Detail <em>Proyek</em></h1>
+        </div>
+        <div class="project-grid">
+          <article class="contract-card" data-enter>
+            <div class="card-heading"><FileText :size="19" aria-hidden="true" /><h2>Administrasi Kontrak</h2></div>
+            <dl class="contract-fields">
+              <div class="spk-field"><dt>Nomor SPK</dt><dd>{{ project.spk }}</dd></div>
+              <div><dt>Periode pelaksanaan</dt><dd>{{ project.contractPeriod }}</dd></div>
+              <div><dt>Jangka waktu</dt><dd>{{ project.duration }}</dd></div>
+              <div><dt>Pemberi tugas</dt><dd>{{ project.owner }}</dd></div>
+              <div><dt>Kontraktor pelaksana</dt><dd>{{ project.contractor }}</dd></div>
+            </dl>
+          </article>
+
+          <article class="scope-card" data-enter>
+            <div class="card-heading"><ListChecks :size="19" aria-hidden="true" /><h2>Lingkup Pekerjaan</h2></div>
+            <p class="scope-location">Saluran induk di area sisi udara dan sisi darat.</p>
+            <ul class="scope-list">
+              <li v-for="item in workScope" :key="item">{{ item }}</li>
+            </ul>
+          </article>
+        </div>
+        <div data-enter><button class="text-button" type="button" @click="goTo(2)">Lihat jadwal pelaksanaan <ArrowRight :size="17" /></button></div>
+      </section>
+
+      <TimelineSlide v-else-if="active === 2" />
+
+      <MapSlide v-else ref="mapSlide" />
+    </main>
+
+    <footer class="deck-footer">
+      <div class="slide-count" aria-live="polite">
+        <span class="slide-count-current">{{ String(active + 1).padStart(2, '0') }}</span>
+        <span class="slide-count-divider">/</span>
+        <span>{{ String(slides.length).padStart(2, '0') }}</span>
+      </div>
+      <div class="progress" :aria-label="'Slide ' + (active + 1) + ' dari ' + slides.length"
+        role="progressbar" :aria-valuenow="active + 1" aria-valuemin="0" :aria-valuemax="slides.length">
+        <span v-for="(_, index) in slides" :key="index" :class="{ 'is-reached': index <= active }"></span>
+      </div>
+      <div class="deck-controls">
+        <button class="arrow-button" type="button" aria-label="Slide sebelumnya" :disabled="active === 0" @click="goTo(active - 1)">
+          <ArrowLeft :size="20" />
+        </button>
+        <button class="arrow-button" type="button" aria-label="Slide berikutnya" :disabled="active === slides.length - 1" @click="goTo(active + 1)">
+          <ArrowRight :size="20" />
+        </button>
+      </div>
+    </footer>
+  </div>
+</template>
