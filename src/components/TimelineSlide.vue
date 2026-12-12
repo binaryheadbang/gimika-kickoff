@@ -13,11 +13,6 @@ const rows = schedule.rows.map((row, index) => ({
   start: Math.max(0, row.start - 1),
   end: row.start + row.months - 2,
 }))
-const totals = [
-  { label: 'Rencana per periode', values: [schedule.cumulative[1], ...schedule.monthly.slice(2)], peak: 9 },
-  { label: 'Rencana kumulatif', values: schedule.cumulative.slice(1) },
-]
-
 const table = ref(null)
 let animation
 
@@ -25,7 +20,6 @@ onMounted(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
   const rows = Array.from(table.value.tBodies[0].rows)
-  const totalsRows = Array.from(table.value.tFoot.rows)
 
   animation = gsap.timeline({ defaults: { ease: 'power2.out' } })
   animation.from(rows, { opacity: 0, y: 5, duration: 0.24, stagger: 0.07, clearProps: 'opacity,transform' }, 0.12)
@@ -40,11 +34,6 @@ onMounted(() => {
       clearProps: 'transform,transformOrigin',
     }, 0.23 + index * 0.085)
   })
-
-  animation.from(totalsRows, { opacity: 0, y: 5, duration: 0.3, stagger: 0.14, clearProps: 'opacity,transform' }, '>-0.06')
-  animation.from(table.value.querySelector('.schedule-peak'), {
-    backgroundColor: '#eaf3fc', duration: 0.5, clearProps: 'backgroundColor',
-  }, '>-0.08')
 })
 
 onBeforeUnmount(() => animation?.revert())
@@ -81,13 +70,6 @@ onBeforeUnmount(() => animation?.revert())
             </td>
           </tr>
         </tbody>
-        <tfoot>
-          <tr v-for="total in totals" :key="total.label">
-            <th scope="row">{{ total.label }}</th>
-            <td v-for="(value, month) in total.values" :key="month"
-              :class="{ 'schedule-peak': month === total.peak }">{{ value }}</td>
-          </tr>
-        </tfoot>
       </table>
     </div>
     <p class="schedule-legend" data-enter><span aria-hidden="true"></span> Periode pekerjaan terjadwal</p>

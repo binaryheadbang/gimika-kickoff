@@ -1,40 +1,86 @@
-import uDitchExcavation from './assets/method/u-ditch-excavation.webp'
-import uDitchDemolition from './assets/method/u-ditch-demolition.webp'
-import uDitchBedding from './assets/method/u-ditch-bedding.webp'
-import figure6 from './assets/method/figure-6.webp'
-import figure7 from './assets/method/figure-7.webp'
-import figure9 from './assets/method/figure-9.webp'
-import figure10 from './assets/method/figure-10.webp'
-import figure11 from './assets/method/figure-11.webp'
-import figure12 from './assets/method/figure-12.webp'
-import figure13 from './assets/method/figure-13.webp'
-import figure14 from './assets/method/figure-14.webp'
-import figure15 from './assets/method/figure-15.webp'
-import figure16 from './assets/method/figure-16.webp'
+import uDitchExcavation from './assets/method/u-ditch-sequence-excavation-demolition.webp'
+import uDitchBedding from './assets/method/u-ditch-sequence-bedding.webp'
+import uDitchInstallation from './assets/method/u-ditch-sequence-installation.webp'
+import culvertDiversion from './assets/method/culvert-sequence-diversion.webp'
+import culvertDemolition from './assets/method/culvert-sequence-demolition.webp'
+import culvertBedding from './assets/method/culvert-sequence-bedding.webp'
+import culvertWiremesh from './assets/method/culvert-sequence-wiremesh.webp'
+import culvertBackfill from './assets/method/culvert-sequence-backfill.webp'
+import culvertInstallation from './assets/method/culvert-sequence-two-piece.webp'
+import culvertPour from './assets/method/culvert-sequence-pour.webp'
+import culvertApproachRebar from './assets/method/culvert-sequence-approach-rebar.webp'
+import culvertApproachSlab from './assets/method/culvert-sequence-approach-slab.webp'
+import culvertWingWallRebar from './assets/method/culvert-sequence-wing-wall-rebar.webp'
+import culvertWingWall from './assets/method/culvert-sequence-wing-wall.webp'
+import culvertWingFoundationRebar from './assets/method/culvert-sequence-wing-foundation-rebar.webp'
+import culvertWingFoundation from './assets/method/culvert-sequence-wing-foundation.webp'
 
 const culvertSteps = [
-  { title: 'Pengalihan Aliran', description: 'Siapkan area kerja dan alihkan aliran dengan metode half-half agar saluran tetap berfungsi.' },
-  { title: 'Pembongkaran Culvert Lama', description: 'Bongkar culvert lama dengan breaker dan excavator, lalu angkut material bongkaran ke lokasi pembuangan yang ditunjuk.' },
-  { title: 'Galian dan Lantai Kerja', description: 'Gali hingga elevasi dasar rencana dan siapkan lantai kerja beton fc′ 10 MPa setebal 100 mm.' },
-  { title: 'Pemasangan Box Culvert', description: 'Pasang box pracetak 4.000 × 3.000 mm sesuai gambar kerja dan lifting plan. Periksa elevasi serta isi sambungan dengan mortar non-susut.' },
-  { title: 'Topping dan Wiremesh', description: 'Pasang wiremesh M10 dan cor topping beton fc′ 35 MPa setebal 150 mm.' },
-  { title: 'Plat Injak', description: 'Pasang tulangan D16 dua lapis pada plat injak dan cor dengan beton fc′ 35 MPa.' },
-  { title: 'Wing Wall dan Fondasi', description: 'Pasang tulangan dan bekisting, cor wing wall dan fondasinya, lalu lakukan perawatan beton sesuai metode kerja.' },
-  { title: 'Timbunan Kembali', description: 'Lakukan penimbunan kembali bertahap dan padatkan menggunakan stamper setelah kekuatan beton terverifikasi.' },
-]
-
-const culvertFigures = [
-  [{ src: figure6, caption: 'IV.3a · Pengalihan aliran dengan metode half-half' }],
-  [{ src: figure7, caption: 'IV.3b · Pembongkaran culvert lama, Titik A' }],
-  [{ src: figure9, caption: 'IV.3d · Persiapan lantai kerja, Titik B' }],
-  [{ src: figure10, caption: 'IV.3e · Pemasangan box culvert pracetak, Titik C' }],
-  [{ src: figure11, caption: 'IV.3f · Topping beton dan wiremesh' }],
-  [{ src: figure12, caption: 'IV.3g · Tulangan dua lapis pada plat injak' }],
-  [
-    { src: figure13, caption: 'IV.3h · Geometri dan bekisting wing wall' },
-    { src: figure14, caption: 'IV.3i · Penulangan fondasi wing wall' },
-  ],
-  [{ src: figure15, caption: 'IV.3j · Penimbunan kembali, Titik D' }],
+  {
+    title: 'Pembongkaran Culvert Lama',
+    description: 'Satu excavator menstabilkan bagian atas culvert lama. Crane yang dilengkapi stone breaker digunakan untuk pembongkaran.',
+    figures: [{ src: culvertDemolition, caption: 'Ilustrasi konseptual stabilisasi dan pembongkaran culvert lama' }],
+  },
+  {
+    title: 'Bendungan',
+    description: 'Alihkan aliran dengan metode half-half. Kerjakan satu sisi saluran sementara aliran tetap melewati sisi lainnya.',
+    figures: [{ src: culvertDiversion, caption: 'Ilustrasi pengalihan aliran half-half pada saluran dengan lebar atas sekitar 10 m' }],
+  },
+  {
+    title: 'Lean Concrete (Lantai Kerja)',
+    description: 'Buat lantai kerja dari lean concrete dengan mutu fc′ = 10 MPa dan tebal 100 mm di sisi kering yang dibendung.',
+    figures: [{ src: culvertBedding, caption: 'Ilustrasi konseptual lantai kerja di sisi kering pada pengalihan aliran half-half' }],
+  },
+  {
+    title: 'Pemasangan Precast Box Culvert 2 Pieces',
+    description: 'Pasang bagian bawah box culvert pracetak terlebih dahulu, lalu pasang bagian atas di atasnya.',
+    figures: [{ src: culvertInstallation, caption: 'Ilustrasi konseptual box culvert selebar saluran, dengan bagian bawah terpasang dan bagian atas siap diturunkan' }],
+  },
+  {
+    title: 'Wiremesh untuk Concrete Topping',
+    description: 'Pasang wiremesh M10 di atas box culvert. Gunakan tahu beton (beton decking) sebagai penyangga wiremesh sebelum pengecoran.',
+    figures: [{ src: culvertWiremesh, caption: 'Ilustrasi wiremesh dan tahu beton pada bagian atas culvert' }],
+  },
+  {
+    title: 'Pekerjaan Concrete Topping',
+    description: 'Cor concrete topping di atas box culvert dengan mutu beton fc′ = 35 MPa.',
+    figures: [{ src: culvertPour, caption: 'Ilustrasi pengecoran concrete topping di atas box culvert' }],
+  },
+  {
+    title: 'Penulangan Plat Injak',
+    description: 'Pasang tulangan plat injak di kedua sisi akses menuju box culvert.',
+    figures: [{ src: culvertApproachRebar, caption: 'Ilustrasi rangka tulangan plat injak di kedua sisi akses' }],
+  },
+  {
+    title: 'Pekerjaan Plat Injak',
+    description: 'Cor plat injak dengan mutu beton fc′ = 35 MPa.',
+    figures: [{ src: culvertApproachSlab, caption: 'Ilustrasi plat injak beton di kedua sisi akses' }],
+  },
+  {
+    title: 'Penulangan Fondasi Wing Wall',
+    description: 'Pasang tulangan fondasi wing wall sesuai gambar kerja.',
+    figures: [{ src: culvertWingFoundationRebar, caption: 'Ilustrasi tulangan fondasi sebelum pemasangan dinding sayap' }],
+  },
+  {
+    title: 'Pekerjaan Fondasi Wing Wall',
+    description: 'Cor fondasi wing wall dengan mutu beton fc′ = 35 MPa.',
+    figures: [{ src: culvertWingFoundation, caption: 'Ilustrasi fondasi beton sebelum pemasangan dinding sayap' }],
+  },
+  {
+    title: 'Penulangan Wing Wall',
+    description: 'Pasang tulangan dinding sayap pada ujung utara dan selatan box culvert.',
+    figures: [{ src: culvertWingWallRebar, caption: 'Ilustrasi penulangan dinding sayap di kedua ujung box culvert' }],
+  },
+  {
+    title: 'Pekerjaan Wing Wall',
+    description: 'Cor wing wall dengan mutu beton fc′ = 35 MPa. Dinding sayap meneruskan kedua dinding samping, membentuk konfigurasi U pada bukaan utara dan selatan.',
+    figures: [{ src: culvertWingWall, caption: 'Ilustrasi dinding sayap berbentuk U pada ujung utara dan selatan box culvert' }],
+  },
+  {
+    title: 'Pekerjaan Penimbunan Kembali',
+    description: 'Timbun kembali celah di sekitar box culvert dengan tanah.',
+    figures: [{ src: culvertBackfill, caption: 'Ilustrasi excavator mengisi celah di sisi box culvert dengan tanah timbunan' }],
+  },
 ]
 
 const culvertQuantities = [
@@ -63,9 +109,7 @@ export const culvertMethods = Object.fromEntries(Object.entries(culvertVolumes).
   'culvert-' + letter,
   {
     quantities: culvertQuantities.map(([label, unit], index) => ({ label, unit, value: quantities[index] })),
-    steps: culvertSteps.map((step, index) => ({ ...step, figures: culvertFigures[index] })),
-    plan: 'Durasi rencana paket penggantian culvert 136 hari pada jalur kritis.',
-    source: 'Bab II §3.1 dan Bab IV §4.3',
+    steps: culvertSteps,
   },
 ]))
 
@@ -77,15 +121,16 @@ culvertMethods['u-ditch'] = {
     { label: 'U-Ditch pracetak', value: 205, unit: 'm' },
   ],
   steps: [
-    { title: 'Galian Manual', description: 'Lakukan galian manual di area utilitas kabel sisi udara sesuai gambar kerja.', figures: [{ src: uDitchExcavation, caption: 'Ilustrasi galian manual untuk U-Ditch' }] },
-    { title: 'Pembongkaran Beton', description: 'Bongkar beton eksisting menggunakan jack hammer.', figures: [{ src: uDitchDemolition, caption: 'Ilustrasi pembongkaran beton eksisting' }] },
-    { title: 'Lantai Kerja', description: 'Siapkan lantai kerja beton sebelum memasang elemen pracetak.', figures: [{ src: uDitchBedding, caption: 'Ilustrasi penyiapan lantai kerja beton' }] },
     {
-      title: 'Pemasangan U-Ditch',
-      description: 'Pasang U-Ditch pracetak 1.000 × 1.000 × 1.200 mm menggunakan crane kecil, lalu sambungkan segmen dengan mortar.',
-      figures: [{ src: figure16, caption: 'IV.4 · Pemasangan U-Ditch, ilustrasi konseptual' }],
+      title: 'Galian Tanah Manual dan Pembongkaran Beton',
+      description: 'Bongkar lapisan beton di atas area galian menggunakan jack hammer. Lakukan galian tanah manual tepat di sisi kanan U-Ditch eksisting sesuai gambar kerja.',
+      figures: [{ src: uDitchExcavation, caption: 'Beton di atas galian baru (kanan), di samping U-Ditch eksisting (kiri)' }],
+    },
+    { title: 'Lean Concrete', description: 'Buat lantai kerja dari lean concrete dengan mutu beton fc′ = 10 MPa dan tebal 100 mm.', figures: [{ src: uDitchBedding, caption: 'Ilustrasi lantai kerja beton di dasar galian' }] },
+    {
+      title: 'Pengadaan dan Pemasangan U-Ditch',
+      description: 'Siapkan U-Ditch pracetak ukuran 1.000 × 1.000 × 1.200 mm. Pasang segmen di atas lantai kerja menggunakan crane kecil, lalu sambungkan segmen dengan mortar.',
+      figures: [{ src: uDitchInstallation, caption: 'Penampang 1 m pada U-Ditch eksisting (kiri) dan U-Ditch baru (kanan), berdampingan langsung' }],
     },
   ],
-  plan: 'Durasi rencana 15 hari, dengan float jadwal 30 hari.',
-  source: 'Bab II §3.2 dan Bab IV §4.4',
 }

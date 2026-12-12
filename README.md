@@ -1,6 +1,6 @@
 # Gimika · Kickoff Meeting
 
-Presentasi kickoff untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Empat slide mencakup pembukaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, serta peta interaktif bandara.
+Presentasi kickoff untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Lima slide mencakup pembukaan, profil perusahaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, serta peta interaktif bandara.
 
 ## Menjalankan presentasi
 
@@ -9,9 +9,11 @@ npm install
 npm run dev
 ```
 
-Pilih slide melalui navigasi, tombol panah, atau panah kiri dan kanan pada papan ketik. Gunakan **Layar penuh** untuk presentasi. Pada peta, klik area utara yang diarsir atau tombol **Normalisasi Saluran Utara** untuk membuka detail item B.1. Klik area basin yang diarsir atau pilih **Stelling Basin Runway 3** untuk detail item B.2. Jalur normalisasi dan tepi basin ditampilkan saat dipilih sebagai perkiraan berbasis citra. Peta juga memuat penanda orientasi Area Terminal. Gunakan tombol kembali atau Escape untuk membuka kembali tampilan peta keseluruhan.
+Pilih slide melalui navigasi, tombol panah, atau panah kiri dan kanan pada papan ketik. Gunakan **Layar penuh** untuk presentasi. Pada peta, klik area utara yang diarsir atau tombol **Normalisasi Saluran Utara** untuk membuka detail item B.1. Klik area basin yang diarsir atau pilih **Stelling Basin Runway 3** untuk detail item B.2. Jalur normalisasi dan tepi basin ditampilkan saat dipilih sebagai perkiraan berbasis citra. Gunakan tombol kembali atau Escape untuk membuka kembali tampilan peta keseluruhan.
 
 Jalankan `npm run build` untuk membuat versi statis dan `npm run preview` untuk melihat hasilnya.
+
+Untuk VPS, sajikan direktori `dist/` sebagai situs statis. Gunakan `Cache-Control: public, max-age=31536000, immutable` untuk berkas bernama hash di `assets/` dan `Cache-Control: no-cache` untuk `index.html`. Saat dibuka, presentasi memuat gambar, peta, dan font sebelum menampilkan slide. Kunjungan pertama mengunduh seluruh aset presentasi.
 
 ## Data dan aset
 
@@ -19,9 +21,9 @@ Jalankan `npm run build` untuk membuat versi statis dan `npm run preview` untuk 
 - Nomor SPK tersedia pada `BASE!E7`. Tanggal penerbitan SPK tidak dicantumkan di sel tersebut. Nilai `PRESTASI FISIK!H101` untuk total harga kontrak kosong.
 - Logo Gimika dan InJourney Airports berasal dari gambar yang tertanam dalam workbook.
 - Foto sampul [Soekarno-Hatta Airport aerial view](https://commons.wikimedia.org/wiki/File:Soekarno-Hatta_Airport_aerial_view.jpg) oleh Gunawan Kartapranata berlisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Salinan lokal diperkecil dan dikonversi ke WebP. Presentasi menerapkan pemotongan dan pewarnaan melalui CSS.
-- `src/assets/cgk-overview-hd.webp`, `cgk-runway-hd.webp`, dan `cgk-terminal-hd.webp` adalah tiga peta statis 4096 × 2380 piksel yang diekspor dari [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) untuk presentasi. Pada area CGK, metadata sumber mencatat citra Vantor GeoEye-1 bertanggal 12 Juli 2025 dengan resolusi sumber 0,46 m. Peta detail menggunakan sekitar 0,8 m per piksel hasil ekspor. Map image is the intellectual property of Esri and is used herein under license. Copyright © 2026 Esri and its licensors. All rights reserved. [Ketentuan peta statis](https://doc.esri.com/en/arcgis-online/latest/reference/static-maps.html).
+- Peta menggunakan gambaran umum WebP 1792 × 1041 piksel. Citra detail dimuat bersama aset presentasi dan ditampilkan saat lokasi dipilih. Seluruh citra peta berasal dari [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9). Pada area CGK, metadata sumber mencatat citra Vantor GeoEye-1 bertanggal 12 Juli 2025 dengan resolusi sumber 0,46 m. Resolusi tiap peta detail bergantung pada cakupan ekspornya. Map image is the intellectual property of Esri and is used herein under license. Copyright © 2026 Esri and its licensors. All rights reserved. [Ketentuan peta statis](https://doc.esri.com/en/arcgis-online/latest/reference/static-maps.html).
 - Citra Sentinel-2 sebelumnya tersedia di `src/assets/soekarno-hatta-satellite.webp`. Contains modified Copernicus Sentinel data 2026 under the [Copernicus Sentinel data licence](https://cds.climate.copernicus.eu/licences/ec-sentinel).
-- Penanda dipakai untuk orientasi landasan dan area terminal. Batas pekerjaan rinci mengikuti gambar kerja.
+- Penanda dipakai untuk menunjukkan lokasi pekerjaan. Batas pekerjaan rinci mengikuti gambar kerja.
 
 Ilustrasi metode kerja tambahan di `src/assets/method/` dibuat dengan alat imagegen bawaan. Prompt yang digunakan:
 

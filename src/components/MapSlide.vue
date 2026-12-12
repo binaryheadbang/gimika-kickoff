@@ -1,18 +1,22 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ImageIcon, MapPin } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import { culvertMethods } from '../culvertMethods'
 import { additionalMapWork, drainagePackage, locations, project } from '../deck'
-import airportOverview from '../assets/cgk-overview-hd.webp'
-import runwayDetail from '../assets/cgk-runway-hd.webp'
-import terminalDetail from '../assets/cgk-terminal-hd.webp'
+import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } from '../mapImages'
 
-const detailImages = { 'runway-3': runwayDetail, terminal: terminalDetail }
+const photoPinPosition = 0.67
 const workAreas = locations.filter((point) => point.mapArea)
+const normalisasiRoute = workAreas.find((point) => point.id === 'normalisasi-utara').mapArea.path
 const mapPins = locations.filter((point) => point.showPin !== false)
+const uDitch = locations.find((point) => point.id === 'u-ditch')
+const overviewScale = 0.875
+function uDitchCamera(scale) {
+  return { x: 0.5 - uDitch.x * scale, y: 0.5 - uDitch.y * scale, scale }
+}
+const overviewCamera = uDitchCamera(overviewScale)
 const subWork = locations.filter((point) => point.workItem)
-const orientationPoints = locations.filter((point) => !point.workItem && !point.workGroup)
 const detailScale = 3.15
 const volumeFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const weightFormat = new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -26,10 +30,15 @@ const activeWorkGroup = ref(null)
 const showMethod = ref(false)
 const methodTitle = ref(null)
 const methodSequence = ref(null)
-const mapViewport = ref(null)
+const mapFrame = ref(null)
+const mapCanvas = ref(null)
+const showLocationPhoto = ref(false)
+const selectedPhoto = computed(() => locationPhotos[selected.value?.id])
 const workMenu = ref(null)
 const methodIndex = ref(0)
 const structureMethod = computed(() => selected.value?.structureMethod ?? culvertMethods[selected.value?.id])
+const quantitiesAlwaysVisible = computed(() => selected.value?.id === 'talud-route')
+const showQuantityTable = computed(() => quantitiesAlwaysVisible.value || selected.value?.id.startsWith('culvert-'))
 const methodSteps = computed(() => selected.value?.workItem?.method ?? structureMethod.value?.steps ?? [])
 const quantityFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 const currentStep = computed(() => methodSteps.value[methodIndex.value])
@@ -39,32 +48,31 @@ function stepMethod(direction) {
   methodIndex.value = gsap.utils.clamp(0, methodSteps.value.length - 1, methodIndex.value + direction)
   return true
 }
-const methodToggle = ref(null)
-
-async function toggleMethod() {
-  showMethod.value = !showMethod.value
-  if (showMethod.value) methodIndex.value = structureMethod.value?.start ?? 0
+async function openMethod() {
+  methodIndex.value = structureMethod.value?.start ?? 0
+  showMethod.value = true
   await nextTick()
-  if (showMethod.value) methodTitle.value?.focus()
-  else methodToggle.value?.focus()
+  methodTitle.value?.focus()
 }
 const detailPoint = shallowRef(null)
 const detailImage = ref(null)
 const info = ref(null)
 const locationButtons = ref([])
 const mapAreaButtons = ref([])
-const camera = reactive({ x: 0, y: 0, scale: 1 })
+const camera = reactive({ ...overviewCamera })
 const cameraStyle = computed(() => ({
   transform: `translate3d(${camera.x * 100}%, ${camera.y * 100}%, 0) scale(${camera.scale})`,
 }))
 const detailStyle = computed(() => {
   if (!detailPoint.value) return null
   // Detail imagery is registered to the original export extent, independent of camera zoom.
-  const { x, y, scale } = targetCamera({ ...detailPoint.value, scale: detailScale })
+  const { x, y, scale } = targetCamera(detailPoint.value)
+  const size = `${100 / scale}%`
   return {
     left: `${-x / scale * 100}%`,
     top: `${-y / scale * 100}%`,
-    width: `${100 / scale}%`,
+    width: size,
+    height: size,
   }
 })
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -80,7 +88,7 @@ watch(workMenu, (menu) => {
   groupAnimations.clear()
   if (!menu || reduceMotion.matches) return
 
-  workMenuAnimation = gsap.from(menu.querySelectorAll('.work-menu-title, .map-work-group > summary, .orientation-list'), {
+  workMenuAnimation = gsap.from(menu.querySelectorAll('.work-menu-title, .map-work-group > summary, .map-group-button'), {
     opacity: 0,
     y: 9,
     duration: 0.32,
@@ -114,14 +122,7 @@ watch([showMethod, methodIndex], ([open, index], [wasOpen, previousIndex]) => {
   methodAnimation?.revert()
   if (reduceMotion.matches) return
 
-  if (!open) {
-    if (wasOpen && mapViewport.value) {
-      methodAnimation = gsap.from(mapViewport.value, {
-        opacity: 0.65, duration: 0.28, ease: 'power2.out', clearProps: 'opacity',
-      })
-    }
-    return
-  }
+  if (!open) return
 
   const sequence = methodSequence.value
   if (!sequence) return
@@ -157,7 +158,7 @@ function pinStyle(point) {
 }
 
 function targetCamera(point, limitToOverview = false) {
-  if (!point || point.structureMethod) return { x: 0, y: 0, scale: 1 }
+  if (!point) return overviewCamera
   const scale = point.scale ?? detailScale
   const x = 0.5 - point.x * scale
   if (point.centerPin && !limitToOverview) return { x, y: 0.5 - point.y * scale, scale }
@@ -171,26 +172,54 @@ function targetCamera(point, limitToOverview = false) {
 
 function moveCamera(point, limitToOverview) {
   timeline?.kill()
-  const target = targetCamera(point, limitToOverview)
+  const target = { ...targetCamera(point, limitToOverview) }
+  if (locationPhotos[point?.id] && mapFrame.value && mapCanvas.value?.offsetWidth) {
+    const visibleFraction = mapFrame.value.clientWidth / mapCanvas.value.offsetWidth
+    target.x += (photoPinPosition - 0.5) * visibleFraction
+  }
   if (reduceMotion.matches) {
     Object.assign(camera, target)
     return null
   }
 
   timeline = gsap.timeline()
-  timeline.to(camera, { ...target, duration: 0.85, ease: 'power3.inOut' })
+  if (!point && camera.scale > overviewScale) {
+    const startScale = camera.scale
+    const startX = (0.5 - camera.x) / startScale
+    const startY = (0.5 - camera.y) / startScale
+    const flight = { progress: 0 }
+
+    timeline.to(flight, {
+      progress: 1,
+      duration: 0.85,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        const scale = startScale * (overviewScale / startScale) ** flight.progress
+        const centerX = gsap.utils.interpolate(startX, uDitch.x, flight.progress)
+        const centerY = gsap.utils.interpolate(startY, uDitch.y, flight.progress)
+        Object.assign(camera, { x: 0.5 - centerX * scale, y: 0.5 - centerY * scale, scale })
+      },
+    })
+  } else {
+    timeline.to(camera, { ...target, duration: 0.85, ease: 'power3.inOut' })
+  }
   return timeline
 }
 
 async function select(point, event) {
-  if (selected.value === point) return
+  if (selected.value === point) {
+    if (selectedPhoto.value) showLocationPhoto.value = true
+    return
+  }
   returnFocusTo = event?.currentTarget
+  showLocationPhoto.value = false
   selected.value = point
   activeWorkGroup.value = point.workGroup ?? null
-  detailPoint.value = detailImages[point.id] ? point : null
+  const hasDetailImage = Boolean(detailImages[point.id])
+  detailPoint.value = hasDetailImage ? point : null
   await nextTick()
-  // The centered basin view extends north of the overview image.
-  const hasDetail = !point.centerPin || await detailImage.value?.decode().then(() => true, () => false)
+  // Centered detail views can extend beyond the overview image.
+  const hasDetail = !point.centerPin || !hasDetailImage || await detailImage.value?.decode().then(() => true, () => false)
   if (selected.value !== point || !info.value) return
   const sequence = moveCamera(point, !hasDetail)
   if (!returnFocusTo?.isConnected) info.value.querySelector('h2')?.focus()
@@ -199,20 +228,29 @@ async function select(point, event) {
     { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out', clearProps: 'opacity,transform' },
     0.36,
   )
+  if (selectedPhoto.value) {
+    if (sequence) sequence.call(() => { showLocationPhoto.value = true })
+    else showLocationPhoto.value = true
+  }
+}
+
+function dismissLocationPhoto() {
+  showLocationPhoto.value = false
+  mapCanvas.value?.querySelector('.map-pin.is-selected')?.focus({ preventScroll: true })
 }
 
 function reset({ restoreFocus = false } = {}) {
-  if (showMethod.value) {
-    toggleMethod()
-    return true
-  }
   if (!selected.value) return false
-  const selectedIndex = locations.indexOf(selected.value)
+  const previous = selected.value
+  showLocationPhoto.value = false
+  showMethod.value = false
   selected.value = null
   const sequence = moveCamera(null)
   if (sequence) {
     sequence.eventCallback('onComplete', () => {
-      if (!selected.value) detailPoint.value = null
+      if (selected.value) return
+      Object.assign(camera, overviewCamera)
+      detailPoint.value = null
     })
   } else {
     detailPoint.value = null
@@ -222,13 +260,13 @@ function reset({ restoreFocus = false } = {}) {
       if (selected.value) return
       const mapAreaId = returnFocusTo?.dataset.mapArea
       if (mapAreaId) {
-        mapAreaButtons.value.find((button) => button.dataset.mapArea === mapAreaId)?.focus()
+        mapAreaButtons.value.find((button) => button.dataset.mapArea === mapAreaId)?.focus({ preventScroll: true })
         return
       }
       const target = returnFocusTo?.isConnected ? returnFocusTo : locationButtons.value.find(
-        (button) => button.dataset.location === locations[selectedIndex].id,
+        (button) => button.dataset.location === previous.id,
       )
-      target?.focus()
+      target?.focus({ preventScroll: true })
     })
   }
   return true
@@ -245,41 +283,72 @@ defineExpose({ reset, stepMethod })
 </script>
 
 <template>
-  <section class="map-slide slide" aria-labelledby="map-title">
-    <div class="section-heading map-heading" data-enter>
+  <section class="map-slide slide" :class="{ 'map-slide-expanded': !showMethod }" aria-labelledby="map-title">
+    <div v-if="showMethod" class="section-heading map-heading" data-enter>
       <div>
         <p class="eyebrow"><span class="eyebrow-line"></span> BANDARA SOEKARNO-HATTA</p>
-        <h1 id="map-title" v-if="!showMethod">Peta <em>Bandara</em></h1>
-        <h1 id="map-title" v-else>Metode <em>Pelaksanaan</em></h1>
+        <h1 id="map-title">Metode <em>Pelaksanaan</em></h1>
       </div>
-      <p v-if="!showMethod">Pilih area untuk memperbesar peta.</p>
     </div>
 
-    <div class="map-panel" data-enter>
-      <div v-show="!showMethod" ref="mapViewport" class="map-area">
-        <div class="map-canvas" role="group" aria-label="Citra satelit Bandara Soekarno-Hatta">
-          <div class="map-land" :style="cameraStyle">
-            <img class="map-base" :src="airportOverview" width="4096" height="2380"
-              alt="Tampak atas landasan pacu dan terminal Bandara Soekarno-Hatta" />
-            <img v-if="detailPoint" :key="detailPoint.id" ref="detailImage" class="map-detail" :src="detailImages[detailPoint.id]"
-              :style="detailStyle" width="4096" height="2380" alt="" />
-            <svg v-if="!selected || selected.mapArea" class="work-area-overlay" viewBox="0 0 1100 639"
-              preserveAspectRatio="none" :role="selected ? 'img' : 'group'"
-              :aria-label="selected ? 'Perkiraan area ' + selected.name : 'Perkiraan area pekerjaan'">
-              <template v-for="point in workAreas" :key="point.id">
-                <g v-if="!selected" ref="mapAreaButtons" class="work-area-trigger" role="button" tabindex="0"
-                  :data-map-area="point.id" :aria-label="'Buka detail ' + point.name + ' dari peta'"
-                  @click="select(point, $event)" @keydown.enter.prevent="select(point, $event)"
-                  @keydown.space.prevent="select(point, $event)">
-                  <path class="work-area-preview" :class="'work-area-' + point.mapArea.kind" :d="point.mapArea.path" />
-                </g>
-                <g v-else-if="selected === point" class="work-area-reveal" :class="'work-area-' + point.mapArea.kind">
-                  <path class="work-area-outline" :d="point.mapArea.detail ?? point.mapArea.path" />
-                  <path class="work-area-feature" :d="point.mapArea.detail ?? point.mapArea.path" />
-                </g>
-              </template>
-            </svg>
+    <div class="map-panel">
+      <div v-show="!showMethod" class="map-area">
+        <div ref="mapFrame" class="map-frame" :style="{ '--photo-pin-right': `${(1 - photoPinPosition) * 100}%` }">
+          <div ref="mapCanvas" class="map-canvas" role="group" aria-label="Citra satelit Bandara Soekarno-Hatta">
+            <div class="map-land" :style="cameraStyle">
+              <picture>
+                <source media="(orientation: landscape) and (pointer: coarse)" :srcset="mobileAirportOverview" />
+                <img class="map-base" :src="airportOverview" width="1792" height="1041" decoding="async" fetchpriority="high"
+                  alt="Tampak atas landasan pacu dan terminal Bandara Soekarno-Hatta" />
+              </picture>
+              <img v-if="detailPoint" :key="detailPoint.id" ref="detailImage" class="map-detail" :src="detailImages[detailPoint.id]"
+                :style="detailStyle" alt="" />
+              <svg v-if="!selected || selected.mapArea" class="work-area-overlay" viewBox="0 0 1100 639"
+                preserveAspectRatio="none" :role="selected ? 'img' : 'group'"
+                :aria-label="selected ? 'Lokasi ' + selected.name : 'Lapisan pekerjaan pada peta'">
+                <defs>
+                  <mask id="normalisasi-parallel-rails" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="639">
+                    <path :d="normalisasiRoute" class="work-area-rail-mask" />
+                    <path :d="normalisasiRoute" class="work-area-rail-gap" />
+                  </mask>
+                </defs>
+                <template v-for="point in workAreas" :key="point.id">
+                  <g v-if="!selected" ref="mapAreaButtons" class="work-area-trigger" role="button" tabindex="0"
+                    :data-map-area="point.id" :aria-label="'Buka detail ' + point.name + ' dari peta'"
+                    @click="select(point, $event)" @keydown.enter.prevent="select(point, $event)"
+                    @keydown.space.prevent="select(point, $event)">
+                    <rect v-if="point.mapArea.kind === 'route'" class="work-area-rails" width="1100" height="639"
+                      mask="url(#normalisasi-parallel-rails)" aria-hidden="true" />
+                    <path v-if="point.mapArea.kind === 'talud'" class="work-area-talud-line" :d="point.mapArea.path" aria-hidden="true" />
+                    <path class="work-area-preview" :class="'work-area-' + point.mapArea.kind" :d="point.mapArea.path" />
+                  </g>
+                  <g v-else-if="selected.mapArea === point.mapArea" class="work-area-reveal" :class="'work-area-' + point.mapArea.kind">
+                    <rect v-if="point.mapArea.kind === 'route'" class="work-area-rails" width="1100" height="639"
+                      mask="url(#normalisasi-parallel-rails)" />
+                    <template v-else>
+                      <path class="work-area-outline" :d="point.mapArea.detail ?? point.mapArea.path" />
+                      <path class="work-area-feature" :d="point.mapArea.detail ?? point.mapArea.path" />
+                    </template>
+                  </g>
+                </template>
+              </svg>
+            </div>
+            <button v-for="point in mapPins" v-show="!selected || selected === point" :key="point.id"
+              type="button" class="map-pin" :data-pin="point.id" :class="{ 'pin-culvert': point.workGroup, 'pin-overview-focus': !selected && point === uDitch, 'is-selected': selected === point, 'pin-with-photo': selected === point && selectedPhoto, 'pin-near-top': !selected && point.y < 0.12 }" :style="pinStyle(point)"
+              :aria-label="'Perbesar ' + point.name" :aria-pressed="selected === point" @click="select(point, $event)">
+              <span class="pin-dot" aria-hidden="true"></span>
+              <span class="pin-label" aria-hidden="true">{{ point.name }}</span>
+            </button>
           </div>
+          <Transition name="location-photo">
+            <figure v-if="showLocationPhoto && selectedPhoto" class="location-photo" @keydown.esc.stop="dismissLocationPhoto">
+              <img :src="selectedPhoto" :alt="'Foto lokasi ' + selected.name" />
+              <figcaption>Foto lokasi · {{ selected.name }}</figcaption>
+              <button type="button" aria-label="Tutup foto lokasi" @click="dismissLocationPhoto">
+                <X :size="18" aria-hidden="true" />
+              </button>
+            </figure>
+          </Transition>
           <svg class="map-compass" viewBox="0 0 68 68" role="img" aria-label="Kompas, utara di bagian atas peta">
             <circle cx="34" cy="34" r="32" fill="#10253e" fill-opacity=".92" stroke="#9bbbd8" />
             <path d="M34 18 42 42 34 37 26 42Z" fill="#8addff" />
@@ -291,18 +360,9 @@ defineExpose({ reset, stepMethod })
               <text x="13" y="37">B</text>
             </g>
           </svg>
-          <button v-for="point in mapPins" v-show="!selected || selected === point" :key="point.id"
-            type="button" class="map-pin" :data-pin="point.id" :class="{ 'pin-culvert': point.workGroup, 'is-selected': selected === point, 'pin-near-top': !selected && point.y < 0.12 }" :style="pinStyle(point)"
-            :aria-label="'Perbesar ' + point.name" :aria-pressed="selected === point" @click="select(point, $event)">
-            <span class="pin-dot" aria-hidden="true"></span>
-            <span class="pin-label" aria-hidden="true">{{ point.name }}</span>
-          </button>
         </div>
         <div class="map-area-footer">
           <div class="map-country"><MapPin :size="15" aria-hidden="true" /> CGK · {{ project.city }}</div>
-          <span v-if="!selected || selected.mapArea" class="work-area-legend">
-            <span aria-hidden="true"></span> Perkiraan area pekerjaan
-          </span>
           <a class="map-credit" href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
             target="_blank" rel="noopener noreferrer">© 2026 Esri and its licensors · Vantor imagery</a>
         </div>
@@ -320,7 +380,7 @@ defineExpose({ reset, stepMethod })
         <div class="sequence-details">
           <header class="sequence-header">
             <p class="map-kicker">{{ selected.workItem?.code ?? ('Kelompok ' + selected.workGroup) }} · {{ selected.name }}</p>
-            <button type="button" class="text-button" @click="toggleMethod"><ArrowLeft :size="16" aria-hidden="true" /> Kembali ke peta</button>
+            <button type="button" class="text-button" @click="reset({ restoreFocus: true })"><ArrowLeft :size="16" aria-hidden="true" /> Kembali ke peta</button>
           </header>
           <div class="sequence-slide" aria-live="polite">
             <p class="sequence-counter">Langkah {{ methodIndex + 1 }} dari {{ methodSteps.length }}</p>
@@ -335,19 +395,16 @@ defineExpose({ reset, stepMethod })
               Berikutnya <ArrowRight :size="16" aria-hidden="true" />
             </button>
           </nav>
-          <template v-if="selected.workItem">
-            <p class="method-plan">Durasi rencana {{ selected.workItem.plannedDays }} hari. Pelaksanaan B.1 dan B.2 direncanakan tumpang tindih.</p>
-            <p class="method-plan">{{ drainagePackage.productivity }}</p>
-            <p class="method-source">Sumber metode kerja, Bab IV §4.2</p>
-          </template>
-          <template v-else-if="structureMethod">
-            <p class="method-plan">{{ structureMethod.plan }}</p>
-            <p class="method-source">Sumber metode kerja, {{ structureMethod.source }}</p>
-          </template>
         </div>
       </section>
 
       <div v-show="!showMethod" class="map-info">
+        <header v-if="!showMethod" class="section-heading map-heading map-sidebar-heading">
+          <div>
+            <p class="eyebrow">BANDARA SOEKARNO-HATTA</p>
+            <h1 id="map-title">Layout <em>Pekerjaan</em></h1>
+          </div>
+        </header>
         <div v-if="selected" :key="selected.id" ref="info" class="location-details" aria-live="polite">
           <div class="location-top">
             <p class="map-kicker">{{ selected.region }}</p>
@@ -356,10 +413,9 @@ defineExpose({ reset, stepMethod })
           </div>
           <div>
             <h2 tabindex="-1">{{ selected.name }}</h2>
-            <p class="location-description">{{ selected.workItem?.description ?? selected.description }}</p>
+            <p v-if="selected.workItem || selected.description" class="location-description">{{ selected.workItem?.description ?? selected.description }}</p>
           </div>
           <div v-if="selected.workItem" class="location-facts">
-            <h3 class="facts-heading">Item {{ selected.workItem.code }} · Total lingkup kontrak</h3>
             <dl class="location-metrics">
               <div>
                 <dt>Volume kontrak (m³)</dt><dd>{{ volumeFormat.format(selected.workItem.volume) }}</dd>
@@ -369,33 +425,37 @@ defineExpose({ reset, stepMethod })
               </div>
             </dl>
           </div>
-          <div v-if="selected.workItem" class="location-equipment">
-            <h3 class="facts-heading">Peralatan utama · Kelompok B</h3>
-            <p><strong>{{ drainagePackage.equipment }}</strong> ({{ drainagePackage.equipmentCode }})</p>
-            <p>{{ drainagePackage.equipmentReach }}</p>
-          </div>
-          <details v-if="structureMethod?.quantities.length" class="work-method work-quantities">
-            <summary>Rincian Volume Pekerjaan</summary>
-            <dl>
+          <component v-if="structureMethod?.quantities.length" :is="quantitiesAlwaysVisible ? 'div' : 'details'"
+            class="work-method work-quantities">
+            <summary v-if="!quantitiesAlwaysVisible" id="work-quantity-heading">Rincian Volume Pekerjaan</summary>
+            <table v-if="showQuantityTable" class="work-quantity-table"
+              :aria-labelledby="quantitiesAlwaysVisible ? undefined : 'work-quantity-heading'">
+              <caption v-if="quantitiesAlwaysVisible">Rincian Volume Pekerjaan</caption>
+              <thead><tr><th scope="col">Uraian</th><th scope="col">Volume</th></tr></thead>
+              <tbody>
+                <tr v-for="quantity in structureMethod.quantities" :key="quantity.label">
+                  <th scope="row">{{ quantity.label }}</th>
+                  <td>{{ quantityFormat.format(quantity.value) }} {{ quantity.unit }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <dl v-else>
               <div v-for="quantity in structureMethod.quantities" :key="quantity.label">
                 <dt>{{ quantity.label }}</dt>
                 <dd>{{ quantityFormat.format(quantity.value) }} {{ quantity.unit }}</dd>
               </div>
             </dl>
-          </details>
+          </component>
           <div v-if="methodSteps.length" class="work-method">
-            <button ref="methodToggle" type="button" :aria-expanded="showMethod"
-              :aria-controls="showMethod ? 'work-sequence' : undefined" @click="toggleMethod">
-              {{ showMethod ? 'Kembali ke peta' : 'Metode Pelaksanaan' }}
-              <component :is="showMethod ? ArrowLeft : ArrowUpRight" :size="16" aria-hidden="true" />
+            <button type="button" @click="openMethod">
+              Metode Pelaksanaan <ArrowUpRight :size="16" aria-hidden="true" />
             </button>
           </div>
-          <p v-if="selected.mapNote && !showMethod" class="location-note">{{ selected.mapNote }}</p>
         </div>
         <div v-else ref="workMenu" class="map-overview">
           <h2 class="work-menu-title">Pekerjaan Utama</h2>
           <details class="map-work-group" open @toggle="animateWorkGroup">
-            <summary><span class="map-work-code">B</span> <span>Normalisasi dan Stelling Basin</span></summary>
+            <summary><span class="map-work-code">1.</span> <span>Normalisasi dan Stelling Basin</span></summary>
             <dl class="location-metrics drainage-totals">
               <div>
                 <dt>Total volume (m³)</dt><dd>{{ volumeFormat.format(drainageTotals.volume) }}</dd>
@@ -414,22 +474,24 @@ defineExpose({ reset, stepMethod })
               </button>
             </nav>
           </details>
-          <details v-for="group in additionalMapWork" :key="group.code" class="map-work-group" :open="activeWorkGroup === group.code" @toggle="animateWorkGroup">
-            <summary><span class="map-work-code">{{ group.code }}</span> <span>{{ group.name }}</span></summary>
-            <ul class="map-work-tasks">
-              <li v-for="task in group.tasks" :key="task.id ?? task.name ?? task">
-                <button v-if="task.id" ref="locationButtons" :data-location="task.id" type="button"
-                  class="map-task-button" @click="select(task, $event)">{{ task.name }} <ArrowUpRight :size="14" aria-hidden="true" /></button>
-                <template v-else>{{ task.name ?? task }}</template>
-              </li>
-            </ul>
-          </details>
-          <nav aria-label="Orientasi bandara" class="overview-list orientation-list">
-            <button v-for="point in orientationPoints" :key="point.id" ref="locationButtons" :data-location="point.id"
-              type="button" @click="select(point, $event)">
-              {{ point.name }} <ArrowUpRight :size="16" aria-hidden="true" />
+          <template v-for="(group, index) in additionalMapWork" :key="group.code">
+            <button v-if="group.location" ref="locationButtons" :data-location="group.location.id"
+              type="button" class="map-work-group map-group-button" @click="select(group.location, $event)">
+              <span class="map-work-code">{{ index + 2 }}.</span>
+              <span>{{ group.name }}</span>
+              <ArrowUpRight :size="14" aria-hidden="true" />
             </button>
-          </nav>
+            <details v-else class="map-work-group" :open="activeWorkGroup === group.code" @toggle="animateWorkGroup">
+              <summary><span class="map-work-code">{{ index + 2 }}.</span> <span>{{ group.name }}</span></summary>
+              <ul class="map-work-tasks">
+                <li v-for="task in group.tasks" :key="task.id ?? task.name ?? task">
+                  <button v-if="task.id" ref="locationButtons" :data-location="task.id" type="button"
+                    class="map-task-button" @click="select(task, $event)">{{ task.name }} <ArrowUpRight :size="14" aria-hidden="true" /></button>
+                  <template v-else>{{ task.name ?? task }}</template>
+                </li>
+              </ul>
+            </details>
+          </template>
         </div>
       </div>
     </div>

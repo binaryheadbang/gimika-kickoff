@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize, Smartphone, RotateCw } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
@@ -7,7 +7,11 @@ import MapSlide from './components/MapSlide.vue'
 import cover from './assets/soekarno-hatta.webp'
 import gimika from './assets/gimika.png'
 import inJourney from './assets/injourney-airports.png'
-import { project, slides, workScope } from './deck'
+import { drainagePackage, project, slides, workScope } from './deck'
+import { culvertMethods } from './culvertMethods'
+import { taludMethod } from './taludMethods'
+import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } from './mapImages'
+import { preloadPresentation } from './preload'
 
 const indexFromHash = () => slides.findIndex(({ id }) => location.hash === '#' + id)
 const active = ref(Math.max(0, indexFromHash()))
@@ -30,6 +34,35 @@ const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let slideAnimation
+const ready = ref(false)
+const loadFailed = ref(false)
+const loaded = ref(0)
+const total = ref(1)
+let loadController
+
+const figureUrls = [
+  ...Object.values(drainagePackage.items).flatMap(({ method }) => method),
+  ...Object.values(culvertMethods).flatMap(({ steps }) => steps),
+  ...taludMethod.steps,
+].flatMap(({ figures }) => figures?.map(({ src }) => src) ?? [])
+
+const presentationImages = [
+  gimika, inJourney, cover, airportOverview, mobileAirportOverview,
+  ...Object.values(detailImages), ...Object.values(locationPhotos), ...figureUrls,
+]
+
+async function preparePresentation() {
+  const controller = new AbortController()
+  loadController = controller
+  loadFailed.value = false
+  const loadedSuccessfully = await preloadPresentation(presentationImages, (count, countTotal) => {
+    loaded.value = count
+    total.value = countTotal
+  }, controller.signal)
+  if (controller.signal.aborted) return
+  ready.value = loadedSuccessfully
+  loadFailed.value = !loadedSuccessfully
+}
 
 function animateSlide() {
   slideAnimation?.revert()
@@ -70,7 +103,7 @@ function syncSlide() {
 }
 
 function onKey(event) {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+  if (!ready.value || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
   const onControl = event.target.closest?.('button, a, input, select, textarea, [contenteditable="true"]')
   if (event.target.closest?.('.schedule-scroll') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) return
   if (event.key === 'Escape' && mapSlide.value?.reset({ restoreFocus: true })) return
@@ -98,17 +131,23 @@ async function toggleFullscreen() {
 
 onMounted(() => {
   stageObserver = new ResizeObserver(fitStage)
-  stageObserver.observe(stage.value.parentElement)
-  stageObserver.observe(stage.value)
   fitLandscape.addEventListener('change', fitStage)
-  fitStage()
   window.addEventListener('hashchange', syncSlide)
   window.addEventListener('keydown', onKey)
   document.addEventListener('fullscreenchange', syncFullscreen)
-  animateSlide()
+  preparePresentation()
 })
 
+watch(stage, (element) => {
+  if (!element) return
+  stageObserver.observe(element.parentElement)
+  stageObserver.observe(element)
+  fitStage()
+  animateSlide()
+}, { flush: 'post' })
+
 onBeforeUnmount(() => {
+  loadController?.abort()
   stageObserver?.disconnect()
   fitLandscape.removeEventListener('change', fitStage)
   slideAnimation?.revert()
@@ -119,6 +158,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <main v-if="!ready" class="presentation-loading" aria-labelledby="loading-title">
+    <section>
+      <h1 id="loading-title">Menyiapkan presentasi</h1>
+      <p v-if="loadFailed" role="alert">Sebagian aset belum berhasil dimuat.</p>
+      <template v-else>
+        <p>Memuat gambar, peta, dan font.</p>
+        <progress :value="loaded" :max="total" aria-label="Aset presentasi dimuat"></progress>
+        <p class="loading-count">{{ loaded }} / {{ total }}</p>
+      </template>
+      <button v-if="loadFailed" type="button" class="primary-button" @click="preparePresentation">Coba lagi</button>
+    </section>
+  </main>
+  <template v-else>
   <section class="rotate-prompt" aria-labelledby="rotate-title">
     <div>
       <div class="rotate-illustration" aria-hidden="true">
@@ -157,12 +209,13 @@ onBeforeUnmount(() => {
         <section v-if="active === 0" class="cover slide" aria-labelledby="cover-title">
           <div class="cover-copy">
             <p class="eyebrow" data-enter><span class="eyebrow-line"></span> KICKOFF MEETING</p>
-            <h1 id="cover-title" class="cover-title" data-enter>Perkuatan<br /><em>Dinding Talud</em></h1>
-            <p class="lede" data-enter>Pekerjaan saluran induk di area sisi udara dan sisi darat Bandara Soekarno-Hatta.</p>
+            <h1 id="cover-title" class="cover-title" data-enter>
+              {{ project.title }} <span>{{ project.area }}</span>
+            </h1>
             <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
             <div class="cover-action" data-enter>
               <button class="primary-button" type="button" @click="goTo(1)">
-                Lihat detail proyek <ArrowRight :size="19" aria-hidden="true" />
+                Lihat profil perusahaan <ArrowRight :size="19" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -180,7 +233,19 @@ onBeforeUnmount(() => {
           </figure>
         </section>
 
-        <section v-else-if="active === 1" class="project-slide slide" aria-labelledby="project-title">
+        <section v-else-if="active === 1" class="company-slide slide" aria-labelledby="company-title">
+          <div data-enter class="company-identity">
+            <p class="eyebrow"><span class="eyebrow-line"></span> COMPANY PROFILE</p>
+            <h1 id="company-title">{{ project.contractor }}</h1>
+            <p class="lede">Kontraktor pelaksana proyek perkuatan dinding talud saluran induk {{ project.airport }}.</p>
+            <button class="text-button" type="button" @click="goTo(2)">Lihat detail proyek <ArrowRight :size="17" aria-hidden="true" /></button>
+          </div>
+          <div class="company-logo-panel" data-enter>
+            <img :src="gimika" alt="Gimika Sugih Mukti Kancana" />
+          </div>
+        </section>
+
+        <section v-else-if="active === 2" class="project-slide slide" aria-labelledby="project-title">
           <div class="section-heading" data-enter>
             <p class="eyebrow"><span class="eyebrow-line"></span> KONTRAK &amp; LINGKUP PEKERJAAN</p>
             <h1 id="project-title">Detail <em>Proyek</em></h1>
@@ -189,6 +254,7 @@ onBeforeUnmount(() => {
             <article class="contract-card" data-enter>
               <div class="card-heading"><FileText :size="19" aria-hidden="true" /><h2>Administrasi Kontrak</h2></div>
               <dl class="contract-fields">
+                <div class="contract-name"><dt>Nama Proyek</dt><dd>{{ project.name }}</dd></div>
                 <div class="spk-field"><dt>Nomor SPK</dt><dd>{{ project.spk }}</dd></div>
                 <div><dt>Periode pelaksanaan</dt><dd>{{ project.contractPeriod }}</dd></div>
                 <div><dt>Jangka waktu</dt><dd>{{ project.duration }}</dd></div>
@@ -205,10 +271,10 @@ onBeforeUnmount(() => {
               </ul>
             </article>
           </div>
-          <div data-enter><button class="text-button" type="button" @click="goTo(2)">Lihat jadwal pelaksanaan <ArrowRight :size="17" /></button></div>
+          <div data-enter><button class="text-button" type="button" @click="goTo(3)">Lihat jadwal pelaksanaan <ArrowRight :size="17" /></button></div>
         </section>
 
-        <TimelineSlide v-else-if="active === 2" />
+        <TimelineSlide v-else-if="active === 3" />
 
         <MapSlide v-else ref="mapSlide" />
       </div>
@@ -234,4 +300,5 @@ onBeforeUnmount(() => {
       </div>
     </footer>
   </div>
+  </template>
 </template>

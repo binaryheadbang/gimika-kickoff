@@ -1,18 +1,27 @@
-import { taludLocations } from './taludMethods'
-import dewateringFigure from './assets/method/dewatering.webp'
-import haulingFigure from './assets/method/hauling.webp'
-import surveyFigure from './assets/method/invert-survey.webp'
-import finishingFigure from './assets/method/channel-finishing.webp'
-import normalisasiFigure from './assets/method/figure-normalisasi.webp'
+import { taludMethod } from './taludMethods'
+import northExcavation from './assets/method/normalisasi-sequence-excavation.webp'
+import northHauling from './assets/method/normalisasi-sequence-hauling.webp'
+import northGrading from './assets/method/normalisasi-sequence-grading.webp'
+import northSurvey from './assets/method/normalisasi-sequence-survey.webp'
+import basinDewatering from './assets/method/basin-sequence-dewatering.webp'
+import basinExcavation from './assets/method/basin-sequence-excavation.webp'
+import basinHauling from './assets/method/basin-sequence-hauling.webp'
+import basinSurvey from './assets/method/basin-sequence-survey.webp'
 
 export const slides = [
   { id: 'opening', label: 'Pembukaan' },
+  { id: 'company-profile', label: 'Company Profile' },
   { id: 'project', label: 'Detail Proyek' },
   { id: 'timeline', label: 'Jadwal' },
-  { id: 'map', label: 'Peta Bandara' },
+  { id: 'map', label: 'Layout Pekerjaan' },
 ]
 
 export const project = {
+  title: 'Pekerjaan Perkuatan Dinding Talud Saluran Induk',
+  area: 'Area Sisi Udara dan Sisi Darat Bandara Soekarno-Hatta',
+  get name() {
+    return `${this.title} ${this.area}`
+  },
   airport: 'Bandara Internasional Soekarno-Hatta',
   city: 'Tangerang, Banten',
   spk: 'PJJ.GCK.TAF.0246/TK.11/2026',
@@ -29,36 +38,31 @@ export const workScope = [
   'Perkuatan dinding talud',
 ]
 
-const normalisasiFigures = [
-  { src: normalisasiFigure, caption: 'IV.2 · Normalisasi saluran dan pengerukan, ilustrasi konseptual' },
-]
-
 const drainageMethod = {
-  dewatering: { title: 'Dewatering', description: 'Gunakan dua pompa 6 inci yang beroperasi 24 jam.', figures: [{ src: dewateringFigure, caption: 'Ilustrasi dewatering dengan pompa' }] },
-  hauling: { title: 'Pengangkutan Material', description: 'Muat material ke dump truck dan angkut ke lokasi pembuangan resmi AP II sekitar 5 km.', figures: [{ src: haulingFigure, caption: 'Ilustrasi pemuatan dan pengangkutan material' }] },
-  inspection: { title: 'Pemeriksaan Elevasi', description: 'Periksa elevasi dasar saluran (invert) terhadap elevasi rencana menggunakan waterpass.', figures: [{ src: surveyFigure, caption: 'Ilustrasi pemeriksaan elevasi dasar saluran' }] },
-  productivity: 'Target produktivitas 490 m³/hari, berdasarkan 70 m³/jam selama 7 jam efektif di sisi udara.',
+  dewatering: { title: 'Dewatering', description: 'Gunakan dua pompa 6 inci yang beroperasi 24 jam.' },
+  hauling: { title: 'Pengangkutan Material', description: 'Muat material ke dump truck dan angkut ke lokasi pembuangan resmi AP II sekitar 5 km.' },
+  inspection: { title: 'Pemeriksaan Elevasi', description: 'Periksa elevasi dasar saluran (invert) terhadap elevasi rencana menggunakan waterpass.' },
 }
+
+const illustratedStep = (step, src, caption) => ({ ...step, figures: [{ src, caption }] })
 
 export const drainagePackage = {
   name: 'Normalisasi Saluran',
-  equipment: 'Excavator Long Arm',
-  equipmentCode: 'ALT-015',
-  equipmentReach: 'Jangkauan minimal 15 m',
-  productivity: drainageMethod.productivity,
   items: {
     north: {
       code: 'B.1',
       description: 'Pekerjaan Perluasan dan Normalisasi Saluran',
       volume: 54421.46,
       weight: 0.3191,
-      plannedDays: 120,
       method: [
-        drainageMethod.dewatering,
-        { title: 'Galian Mekanis', description: 'Gali dari darat per lapisan 50 cm menggunakan Excavator Long Arm.', figures: normalisasiFigures },
-        drainageMethod.hauling,
-        { title: 'Perapian Alur', description: 'Rapikan alur saluran dengan galian dan timbunan 2.384,20 m³.', figures: [{ src: finishingFigure, caption: 'Ilustrasi perapian alur saluran' }] },
-        drainageMethod.inspection,
+        illustratedStep(
+          { title: 'Galian Mekanis', description: 'Gali dari darat per lapisan 50 cm menggunakan Excavator Long Arm.' },
+          northExcavation,
+          'Ilustrasi galian saluran menggunakan excavator dari tepi saluran',
+        ),
+        illustratedStep(drainageMethod.hauling, northHauling, 'Ilustrasi pemuatan material galian ke dump truck'),
+        { title: 'Perapian Alur', description: 'Rapikan alur saluran dengan galian dan timbunan 2.384,20 m³.', figures: [{ src: northGrading, caption: 'Ilustrasi perapian alur saluran' }] },
+        illustratedStep(drainageMethod.inspection, northSurvey, 'Ilustrasi pemeriksaan elevasi dasar saluran'),
       ],
     },
     basin: {
@@ -66,12 +70,15 @@ export const drainagePackage = {
       description: 'Pekerjaan Pengerukan Stelling Basin Runway 3',
       volume: 35640,
       weight: 0.2313,
-      plannedDays: 90,
       method: [
-        drainageMethod.dewatering,
-        { title: 'Pengerukan Sedimen', description: 'Keruk sedimen Stelling Basin dari darat secara bertahap per lapisan 50 cm menggunakan Excavator Long Arm.', figures: normalisasiFigures },
-        drainageMethod.hauling,
-        drainageMethod.inspection,
+        illustratedStep(drainageMethod.dewatering, basinDewatering, 'Ilustrasi dewatering pada Stelling Basin'),
+        illustratedStep(
+          { title: 'Pengerukan Sedimen', description: 'Keruk sedimen Stelling Basin dari darat secara bertahap per lapisan 50 cm menggunakan Excavator Long Arm.' },
+          basinExcavation,
+          'Ilustrasi pengerukan sedimen dari tepi Stelling Basin',
+        ),
+        illustratedStep(drainageMethod.hauling, basinHauling, 'Ilustrasi pemuatan sedimen Stelling Basin ke dump truck'),
+        illustratedStep(drainageMethod.inspection, basinSurvey, 'Ilustrasi pemeriksaan elevasi dasar Stelling Basin'),
       ],
     },
   },
@@ -84,64 +91,109 @@ const culvertGroupLocations = [
     id: 'culvert-a', name: 'Culvert A', region: 'Penggantian Box Culvert',
     x: 0.7972016087, y: 0.0710437986, scale: culvertGroupZoom, workGroup: 'C',
     description: 'Penggantian box culvert. Panjang rencana 26,4 m.',
-    mapNote: 'Koordinat 6°06′9.7″ LS, 106°40′43.5″ BT.',
   },
   {
     id: 'culvert-b', name: 'Culvert B', region: 'Penggantian Box Culvert',
     x: 0.8030653995, y: 0.1020254581, scale: culvertGroupZoom, workGroup: 'C',
     description: 'Penggantian box culvert. Panjang rencana 9,6 m.',
-    mapNote: 'Koordinat 6°06′15.5″ LS, 106°40′45.4″ BT.',
   },
   {
     id: 'culvert-c', name: 'Culvert C', region: 'Penggantian Box Culvert',
     x: 0.8397912474, y: 0.5341759159, scale: culvertGroupZoom, workGroup: 'C',
     description: 'Penggantian box culvert. Panjang rencana 40,8 m.',
-    mapNote: 'Koordinat 6°07′36.4″ LS, 106°40′57.3″ BT.',
   },
   {
     id: 'culvert-d', name: 'Culvert D', region: 'Penggantian Box Culvert',
     x: 0.7274533599, y: 0.6586428929, scale: culvertGroupZoom, workGroup: 'C',
     description: 'Penggantian box culvert. Panjang rencana 14,4 m.',
-    mapNote: 'Koordinat 6°07′59.7″ LS, 106°40′20.9″ BT.',
   },
   {
     id: 'u-ditch', name: 'Pemasangan Saluran U-Ditch', region: 'Saluran U-Ditch',
-    x: 0.598607886423, y: 0.405983777720, scale: culvertGroupZoom, workGroup: 'C',
+    x: 0.598607886423, y: 0.405983777720, scale: culvertGroupZoom * 1.2, centerPin: true, workGroup: 'C',
     description: 'Pemasangan saluran U-Ditch. Panjang rencana 205 m.',
-    mapNote: 'Koordinat -6.120111766946839, 106.66087532531591.',
   },
 ]
 
+const normalisasiCoordinates = [
+  [-6.113556500107928, 106.64231521847141],
+  [-6.108085661050428, 106.65564519707378],
+  [-6.1079677479519265, 106.65676220354872],
+  [-6.107340145539109, 106.6574813721011],
+  [-6.099707026780501, 106.67617964724678],
+  [-6.10055846572821, 106.67658995166482],
+  [-6.100522989132398, 106.67786546322523],
+  [-6.10569493330975, 106.67973351375866],
+]
+
+// Web Mercator extent of the overview raster and the SVG overlay dimensions.
+const overviewBounds = { west: 11867436.607554901, east: 11877456.05661352, south: -686045.25104467373, north: -680223.40320299554 }
+function mapCoordinate([latitude, longitude]) {
+  const radians = Math.PI / 180
+  const x = 6378137 * longitude * radians
+  const y = 6378137 * Math.asinh(Math.tan(latitude * radians))
+  const svgX = 1100 * (x - overviewBounds.west) / (overviewBounds.east - overviewBounds.west)
+  const svgY = 639 * (overviewBounds.north - y) / (overviewBounds.north - overviewBounds.south)
+  return `${svgX.toFixed(2)} ${svgY.toFixed(2)}`
+}
+const normalisasiPath = normalisasiCoordinates.map((point, index) =>
+  `${index === 0 ? 'M' : 'L'} ${mapCoordinate(point)}`,
+).join(' ')
+
+const taludNodes = [
+  [-6.105233068664442, 106.6822933271457],
+  [-6.10634618809806, 106.67768484260648],
+  [-6.108628075703966, 106.67747960645289],
+  [-6.1096298769466815, 106.67809531491362],
+].map(mapCoordinate)
+const taludMap = {
+  x: .805,
+  y: .162,
+  scale: 5.4,
+  centerPin: true,
+  mapArea: {
+    kind: 'talud',
+    // Control points trace the channel centerline visible in the satellite imagery.
+    path: [
+      `M ${taludNodes[0]} C 903.24 80.81 877.73 87.26 ${taludNodes[1]}`,
+      'C 859.38 93.17 852.21 98.45 850.60 105.5',
+      `C 849.20 113.20 854.81 115.18 ${taludNodes[2]}`,
+      `C 865.30 120.73 866.18 125.29 ${taludNodes[3]}`,
+    ].join(' '),
+  },
+}
+const taludRoute = {
+  ...taludMap,
+  id: 'talud-route',
+  name: 'Perkuatan Talud',
+  region: 'Saluran Induk',
+  description: 'Perkuatan dinding talud saluran induk meliputi pengalihan aliran half-half, penulangan dan pengecoran balok serta kolom pembagi, dan pasangan batu kali.',
+  showPin: false,
+  workGroup: 'D',
+  structureMethod: taludMethod,
+}
+
 export const additionalMapWork = [
-  {
-    code: 'C',
-    name: 'Penggantian Box Culvert dan U-Ditch',
-    tasks: culvertGroupLocations,
-  },
-  {
-    code: 'D',
-    name: 'Perkuatan Talud',
-    tasks: taludLocations,
-  },
+  { code: 'C', name: 'Penggantian Box Culvert dan U-Ditch', tasks: culvertGroupLocations },
+  { code: 'D', name: taludRoute.name, location: taludRoute },
 ]
 
 export const locations = [
   ...culvertGroupLocations,
-  ...taludLocations,
+  taludRoute,
   {
     id: 'normalisasi-utara',
     name: 'Normalisasi Saluran Utara',
     region: 'Sisi utara',
-    x: 0.54,
-    y: 0.17,
-    scale: 1.55,
+    x: 0.60026363636364,
+    y: 0.14676056338028,
+    scale: 1.75,
+    centerPin: true,
     showPin: false,
     mapArea: {
       kind: 'route',
-      path: 'M 342 218 L 414 187 L 492 154 L 568 122 L 650 88 L 731 53 L 838 13',
+      path: normalisasiPath,
     },
     workItem: drainagePackage.items.north,
-    mapNote: 'Garis biru menunjukkan perkiraan koridor utara. Volume dan bobot mencakup seluruh item B.1.',
   },
   {
     id: 'runway-3',
@@ -157,14 +209,5 @@ export const locations = [
       path: 'M 820.50 45.53 L 867.29 27.03 L 873.23 40.99 L 825.04 59.50 Z',
     },
     workItem: drainagePackage.items.basin,
-    mapNote: 'Titik pusat peta 6°06′10,2″ LS, 106°40′38,4″ BT. Area arsiran diperkirakan dari citra. Batas pengerukan mengikuti gambar kerja.',
-  },
-  {
-    id: 'terminal',
-    name: 'Area Terminal',
-    region: 'Orientasi bandara',
-    x: 0.48222345517965387,
-    y: 0.48075707546096097,
-    description: 'Area terminal membantu menunjukkan orientasi bandara. Lingkup proyek mencakup saluran induk di sisi udara dan sisi darat.',
   },
 ]
