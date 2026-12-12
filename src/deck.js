@@ -14,6 +14,7 @@ export const slides = [
   { id: 'project', label: 'Detail Proyek' },
   { id: 'timeline', label: 'Jadwal' },
   { id: 'map', label: 'Layout Pekerjaan' },
+  { id: 'thanks', label: 'Terima Kasih' },
 ]
 
 export const project = {
@@ -84,32 +85,33 @@ export const drainagePackage = {
   },
 }
 
-const culvertGroupZoom = 7
+const culvertDetailScale = 7
+const culvertView = { scale: culvertDetailScale * 1.69, detailScale: culvertDetailScale, workGroup: 'C' }
 
 const culvertGroupLocations = [
   {
     id: 'culvert-a', name: 'Culvert A', region: 'Penggantian Box Culvert',
-    x: 0.7972016087, y: 0.0710437986, scale: culvertGroupZoom, workGroup: 'C',
+    x: 0.7972016087, y: 0.0710437986, ...culvertView,
     description: 'Penggantian box culvert. Panjang rencana 26,4 m.',
   },
   {
     id: 'culvert-b', name: 'Culvert B', region: 'Penggantian Box Culvert',
-    x: 0.8030653995, y: 0.1020254581, scale: culvertGroupZoom, workGroup: 'C',
+    x: 0.8030653995, y: 0.1020254581, ...culvertView,
     description: 'Penggantian box culvert. Panjang rencana 9,6 m.',
   },
   {
     id: 'culvert-c', name: 'Culvert C', region: 'Penggantian Box Culvert',
-    x: 0.8397912474, y: 0.5341759159, scale: culvertGroupZoom, workGroup: 'C',
+    x: 0.8397912474, y: 0.5341759159, ...culvertView,
     description: 'Penggantian box culvert. Panjang rencana 40,8 m.',
   },
   {
     id: 'culvert-d', name: 'Culvert D', region: 'Penggantian Box Culvert',
-    x: 0.7274533599, y: 0.6586428929, scale: culvertGroupZoom, workGroup: 'C',
+    x: 0.7274533599, y: 0.6586428929, ...culvertView,
     description: 'Penggantian box culvert. Panjang rencana 14,4 m.',
   },
   {
     id: 'u-ditch', name: 'Pemasangan Saluran U-Ditch', region: 'Saluran U-Ditch',
-    x: 0.598607886423, y: 0.405983777720, scale: culvertGroupZoom * 1.2, centerPin: true, workGroup: 'C',
+    x: 0.598607886423, y: 0.405983777720, scale: culvertDetailScale * 1.2, centerPin: true, workGroup: 'C',
     description: 'Pemasangan saluran U-Ditch. Panjang rencana 205 m.',
   },
 ]
@@ -127,24 +129,36 @@ const normalisasiCoordinates = [
 
 // Web Mercator extent of the overview raster and the SVG overlay dimensions.
 const overviewBounds = { west: 11867436.607554901, east: 11877456.05661352, south: -686045.25104467373, north: -680223.40320299554 }
-function mapCoordinate([latitude, longitude]) {
+function mapPoint([latitude, longitude]) {
   const radians = Math.PI / 180
   const x = 6378137 * longitude * radians
   const y = 6378137 * Math.asinh(Math.tan(latitude * radians))
   const svgX = 1100 * (x - overviewBounds.west) / (overviewBounds.east - overviewBounds.west)
   const svgY = 639 * (overviewBounds.north - y) / (overviewBounds.north - overviewBounds.south)
-  return `${svgX.toFixed(2)} ${svgY.toFixed(2)}`
+  return [svgX, svgY]
 }
-const normalisasiPath = normalisasiCoordinates.map((point, index) =>
-  `${index === 0 ? 'M' : 'L'} ${mapCoordinate(point)}`,
-).join(' ')
+const formatMapPoint = (point) => point.map((value) => value.toFixed(2)).join(' ')
+const routePath = (points) => 'M ' + points.map(formatMapPoint).join(' L ')
+const normalisasiPoints = normalisasiCoordinates.map(mapPoint)
+const normalisasiPath = routePath(normalisasiPoints)
+const segmentNormals = normalisasiPoints.slice(1).map(([x, y], index) => {
+  const [prevX, prevY] = normalisasiPoints[index]
+  const length = Math.hypot(x - prevX, y - prevY)
+  return [(prevY - y) / length, (x - prevX) / length]
+})
+const normalisasiRails = [-1.35, 1.35].map((offset) => routePath(normalisasiPoints.map(([x, y], index) => {
+  const before = segmentNormals[Math.max(0, index - 1)]
+  const after = segmentNormals[Math.min(index, segmentNormals.length - 1)]
+  const corner = 1 + before[0] * after[0] + before[1] * after[1]
+  return [x + offset * (before[0] + after[0]) / corner, y + offset * (before[1] + after[1]) / corner]
+})))
 
 const taludNodes = [
   [-6.105233068664442, 106.6822933271457],
   [-6.10634618809806, 106.67768484260648],
   [-6.108628075703966, 106.67747960645289],
   [-6.1096298769466815, 106.67809531491362],
-].map(mapCoordinate)
+].map((coordinate) => formatMapPoint(mapPoint(coordinate)))
 const taludMap = {
   x: .805,
   y: .162,
@@ -192,6 +206,7 @@ export const locations = [
     mapArea: {
       kind: 'route',
       path: normalisasiPath,
+      rails: normalisasiRails,
     },
     workItem: drainagePackage.items.north,
   },

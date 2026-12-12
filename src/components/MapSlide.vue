@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import { culvertMethods } from '../culvertMethods'
 import { additionalMapWork, drainagePackage, locations, project } from '../deck'
@@ -8,7 +8,6 @@ import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } 
 
 const photoPinPosition = 0.67
 const workAreas = locations.filter((point) => point.mapArea)
-const normalisasiRoute = workAreas.find((point) => point.id === 'normalisasi-utara').mapArea.path
 const mapPins = locations.filter((point) => point.showPin !== false)
 const uDitch = locations.find((point) => point.id === 'u-ditch')
 const overviewScale = 0.875
@@ -17,6 +16,24 @@ function uDitchCamera(scale) {
 }
 const overviewCamera = uDitchCamera(overviewScale)
 const subWork = locations.filter((point) => point.workItem)
+const walkthrough = [
+  { id: 'normalisasi-utara' },
+  { id: 'runway-3' },
+  { id: 'normalisasi-utara', method: true },
+  { id: 'runway-3', method: true },
+  { overview: true },
+  { id: 'culvert-a' },
+  { id: 'culvert-b' },
+  { id: 'culvert-c' },
+  { id: 'culvert-d' },
+  { id: 'culvert-d', method: true },
+  { overview: true },
+  { id: 'u-ditch' },
+  { id: 'u-ditch', method: true },
+  { overview: true },
+  { id: 'talud-route' },
+  { id: 'talud-route', method: true },
+]
 const detailScale = 3.15
 const volumeFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const weightFormat = new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -26,6 +43,7 @@ const drainageTotals = Object.values(drainagePackage.items).reduce(
 )
 
 const selected = shallowRef(null)
+const overviewCheckpoint = ref(null)
 const activeWorkGroup = ref(null)
 const showMethod = ref(false)
 const methodTitle = ref(null)
@@ -42,17 +60,62 @@ const showQuantityTable = computed(() => quantitiesAlwaysVisible.value || select
 const methodSteps = computed(() => selected.value?.workItem?.method ?? structureMethod.value?.steps ?? [])
 const quantityFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 const currentStep = computed(() => methodSteps.value[methodIndex.value])
+const methodLocationLabel = computed(() =>
+  selected.value?.id.startsWith('culvert-') ? 'Box Culvert A–D' : selected.value?.name,
+)
 
 function stepMethod(direction) {
   if (!showMethod.value) return false
-  methodIndex.value = gsap.utils.clamp(0, methodSteps.value.length - 1, methodIndex.value + direction)
+  const next = methodIndex.value + direction
+  if (next < 0 || next >= methodSteps.value.length) return false
+  methodIndex.value = next
   return true
 }
-async function openMethod() {
-  methodIndex.value = structureMethod.value?.start ?? 0
+async function openMethod(point = selected.value, { fromEnd = false, focusHeading = true } = {}) {
+  timeline?.kill()
+  overviewCheckpoint.value = null
+  showLocationPhoto.value = false
+  if (point !== selected.value) {
+    selected.value = point
+    activeWorkGroup.value = point.workGroup ?? null
+    returnFocusTo = null
+  }
+  methodIndex.value = fromEnd ? methodSteps.value.length - 1 : structureMethod.value?.start ?? 0
   showMethod.value = true
   await nextTick()
-  methodTitle.value?.focus()
+  if (focusHeading) methodTitle.value?.focus()
+}
+
+function showScene(index, direction) {
+  const scene = walkthrough[index]
+  if (scene.overview) {
+    reset()
+    overviewCheckpoint.value = index
+    return
+  }
+  const point = locations.find(({ id }) => id === scene.id)
+  if (scene.method) openMethod(point, { fromEnd: direction < 0, focusHeading: false })
+  else select(point)
+}
+
+function navigate(direction) {
+  if (stepMethod(direction)) return true
+
+  const viewingMethod = showMethod.value
+  const id = viewingMethod && selected.value?.id.startsWith('culvert-') ? 'culvert-d' : selected.value?.id
+  const current = overviewCheckpoint.value ?? walkthrough.findIndex(
+    (scene) => !scene.overview && scene.id === id && Boolean(scene.method) === viewingMethod,
+  )
+  const next = current + direction
+  if (next >= 0 && next < walkthrough.length) {
+    showScene(next, direction)
+    return true
+  }
+  return direction < 0 && reset()
+}
+
+function resumeAtEnd() {
+  showScene(walkthrough.length - 1, -1)
 }
 const detailPoint = shallowRef(null)
 const detailImage = ref(null)
@@ -64,9 +127,10 @@ const cameraStyle = computed(() => ({
   transform: `translate3d(${camera.x * 100}%, ${camera.y * 100}%, 0) scale(${camera.scale})`,
 }))
 const detailStyle = computed(() => {
-  if (!detailPoint.value) return null
+  const point = detailPoint.value
+  if (!point) return null
   // Detail imagery is registered to the original export extent, independent of camera zoom.
-  const { x, y, scale } = targetCamera(detailPoint.value)
+  const { x, y, scale } = targetCamera({ ...point, scale: point.detailScale ?? point.scale })
   const size = `${100 / scale}%`
   return {
     left: `${-x / scale * 100}%`,
@@ -118,7 +182,7 @@ function animateWorkGroup(event) {
 }
 
 
-watch([showMethod, methodIndex], ([open, index], [wasOpen, previousIndex]) => {
+watch([showMethod, methodIndex, selected], ([open, index], [wasOpen, previousIndex]) => {
   methodAnimation?.revert()
   if (reduceMotion.matches) return
 
@@ -207,12 +271,14 @@ function moveCamera(point, limitToOverview) {
 }
 
 async function select(point, event) {
-  if (selected.value === point) {
+  overviewCheckpoint.value = null
+  if (!showMethod.value && selected.value === point) {
     if (selectedPhoto.value) showLocationPhoto.value = true
     return
   }
   returnFocusTo = event?.currentTarget
   showLocationPhoto.value = false
+  showMethod.value = false
   selected.value = point
   activeWorkGroup.value = point.workGroup ?? null
   const hasDetailImage = Boolean(detailImages[point.id])
@@ -222,7 +288,7 @@ async function select(point, event) {
   const hasDetail = !point.centerPin || !hasDetailImage || await detailImage.value?.decode().then(() => true, () => false)
   if (selected.value !== point || !info.value) return
   const sequence = moveCamera(point, !hasDetail)
-  if (!returnFocusTo?.isConnected) info.value.querySelector('h2')?.focus()
+  if (event && !returnFocusTo?.isConnected) info.value.querySelector('h2')?.focus()
   sequence?.fromTo(info.value.children,
     { opacity: 0, y: 10 },
     { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out', clearProps: 'opacity,transform' },
@@ -240,7 +306,9 @@ function dismissLocationPhoto() {
 }
 
 function reset({ restoreFocus = false } = {}) {
-  if (!selected.value) return false
+  const wasAtCheckpoint = overviewCheckpoint.value !== null
+  overviewCheckpoint.value = null
+  if (!selected.value) return wasAtCheckpoint
   const previous = selected.value
   showLocationPhoto.value = false
   showMethod.value = false
@@ -279,7 +347,7 @@ onBeforeUnmount(() => {
   for (const animation of groupAnimations.values()) animation.revert()
   groupAnimations.clear()
 })
-defineExpose({ reset, stepMethod })
+defineExpose({ reset, navigate, resumeAtEnd })
 </script>
 
 <template>
@@ -306,25 +374,19 @@ defineExpose({ reset, stepMethod })
               <svg v-if="!selected || selected.mapArea" class="work-area-overlay" viewBox="0 0 1100 639"
                 preserveAspectRatio="none" :role="selected ? 'img' : 'group'"
                 :aria-label="selected ? 'Lokasi ' + selected.name : 'Lapisan pekerjaan pada peta'">
-                <defs>
-                  <mask id="normalisasi-parallel-rails" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="639">
-                    <path :d="normalisasiRoute" class="work-area-rail-mask" />
-                    <path :d="normalisasiRoute" class="work-area-rail-gap" />
-                  </mask>
-                </defs>
                 <template v-for="point in workAreas" :key="point.id">
                   <g v-if="!selected" ref="mapAreaButtons" class="work-area-trigger" role="button" tabindex="0"
                     :data-map-area="point.id" :aria-label="'Buka detail ' + point.name + ' dari peta'"
                     @click="select(point, $event)" @keydown.enter.prevent="select(point, $event)"
                     @keydown.space.prevent="select(point, $event)">
-                    <rect v-if="point.mapArea.kind === 'route'" class="work-area-rails" width="1100" height="639"
-                      mask="url(#normalisasi-parallel-rails)" aria-hidden="true" />
+                    <path v-for="rail in point.mapArea.rails" :key="rail" class="work-area-rail" :d="rail" aria-hidden="true" />
                     <path v-if="point.mapArea.kind === 'talud'" class="work-area-talud-line" :d="point.mapArea.path" aria-hidden="true" />
                     <path class="work-area-preview" :class="'work-area-' + point.mapArea.kind" :d="point.mapArea.path" />
                   </g>
                   <g v-else-if="selected.mapArea === point.mapArea" class="work-area-reveal" :class="'work-area-' + point.mapArea.kind">
-                    <rect v-if="point.mapArea.kind === 'route'" class="work-area-rails" width="1100" height="639"
-                      mask="url(#normalisasi-parallel-rails)" />
+                    <template v-if="point.mapArea.rails">
+                      <path v-for="rail in point.mapArea.rails" :key="rail" class="work-area-rail" :d="rail" />
+                    </template>
                     <template v-else>
                       <path class="work-area-outline" :d="point.mapArea.detail ?? point.mapArea.path" />
                       <path class="work-area-feature" :d="point.mapArea.detail ?? point.mapArea.path" />
@@ -379,7 +441,7 @@ defineExpose({ reset, stepMethod })
 
         <div class="sequence-details">
           <header class="sequence-header">
-            <p class="map-kicker">{{ selected.workItem?.code ?? ('Kelompok ' + selected.workGroup) }} · {{ selected.name }}</p>
+            <p class="map-kicker">{{ selected.workItem?.code ?? ('Kelompok ' + selected.workGroup) }} · {{ methodLocationLabel }}</p>
             <button type="button" class="text-button" @click="reset({ restoreFocus: true })"><ArrowLeft :size="16" aria-hidden="true" /> Kembali ke peta</button>
           </header>
           <div class="sequence-slide" aria-live="polite">
@@ -387,14 +449,6 @@ defineExpose({ reset, stepMethod })
             <h2 id="method-sequence-title" ref="methodTitle" tabindex="-1">{{ currentStep.title }}</h2>
             <p class="sequence-description">{{ currentStep.description }}</p>
           </div>
-          <nav class="sequence-navigation" aria-label="Urutan metode pelaksanaan">
-            <button type="button" :disabled="methodIndex === 0" @click="stepMethod(-1)">
-              <ArrowLeft :size="16" aria-hidden="true" /> Sebelumnya
-            </button>
-            <button type="button" :disabled="methodIndex === methodSteps.length - 1" @click="stepMethod(1)">
-              Berikutnya <ArrowRight :size="16" aria-hidden="true" />
-            </button>
-          </nav>
         </div>
       </section>
 
@@ -447,7 +501,7 @@ defineExpose({ reset, stepMethod })
             </dl>
           </component>
           <div v-if="methodSteps.length" class="work-method">
-            <button type="button" @click="openMethod">
+            <button type="button" @click="openMethod()">
               Metode Pelaksanaan <ArrowUpRight :size="16" aria-hidden="true" />
             </button>
           </div>

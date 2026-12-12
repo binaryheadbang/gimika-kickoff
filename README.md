@@ -1,6 +1,6 @@
 # Gimika · Kickoff Meeting
 
-Presentasi kickoff untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Lima slide mencakup pembukaan, profil perusahaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, serta peta interaktif bandara.
+Presentasi kickoff untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Enam slide mencakup pembukaan, profil perusahaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, peta interaktif bandara, dan penutup.
 
 ## Menjalankan presentasi
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Pilih slide melalui navigasi, tombol panah, atau panah kiri dan kanan pada papan ketik. Gunakan **Layar penuh** untuk presentasi. Pada peta, klik area utara yang diarsir atau tombol **Normalisasi Saluran Utara** untuk membuka detail item B.1. Klik area basin yang diarsir atau pilih **Stelling Basin Runway 3** untuk detail item B.2. Jalur normalisasi dan tepi basin ditampilkan saat dipilih sebagai perkiraan berbasis citra. Gunakan tombol kembali atau Escape untuk membuka kembali tampilan peta keseluruhan.
+Gunakan tombol **Berikutnya** atau panah kanan pada papan ketik untuk mengikuti urutan slide, lokasi, dan metode pelaksanaan. Gunakan navigasi untuk membuka slide secara langsung. Gunakan **Layar penuh** untuk presentasi. Pada peta, klik area utara yang diarsir atau tombol **Normalisasi Saluran Utara** untuk membuka detail item B.1. Klik area basin yang diarsir atau pilih **Stelling Basin Runway 3** untuk detail item B.2. Jalur normalisasi dan tepi basin ditampilkan saat dipilih sebagai perkiraan berbasis citra. Gunakan tombol kembali atau Escape untuk membuka kembali tampilan peta keseluruhan.
 
 Jalankan `npm run build` untuk membuat versi statis dan `npm run preview` untuk melihat hasilnya.
 

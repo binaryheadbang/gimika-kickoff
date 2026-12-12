@@ -102,6 +102,16 @@ function syncSlide() {
   changeSlide(Math.max(0, indexFromHash()))
 }
 
+async function advance(direction) {
+  if (mapSlide.value?.navigate(direction)) return
+  const returningToMap = direction < 0 && slides[active.value].id === 'thanks'
+  goTo(active.value + direction)
+  if (returningToMap) {
+    await nextTick()
+    mapSlide.value?.resumeAtEnd()
+  }
+}
+
 function onKey(event) {
   if (!ready.value || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
   const onControl = event.target.closest?.('button, a, input, select, textarea, [contenteditable="true"]')
@@ -109,11 +119,11 @@ function onKey(event) {
   if (event.key === 'Escape' && mapSlide.value?.reset({ restoreFocus: true })) return
   if (event.key === 'ArrowRight' || event.key === 'PageDown' || (event.code === 'Space' && !onControl)) {
     event.preventDefault()
-    if (!mapSlide.value?.stepMethod(1)) goTo(active.value + 1)
+    advance(1)
   }
   if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
     event.preventDefault()
-    if (!mapSlide.value?.stepMethod(-1)) goTo(active.value - 1)
+    advance(-1)
   }
 }
 
@@ -213,11 +223,6 @@ onBeforeUnmount(() => {
               {{ project.title }} <span>{{ project.area }}</span>
             </h1>
             <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
-            <div class="cover-action" data-enter>
-              <button class="primary-button" type="button" @click="goTo(1)">
-                Lihat profil perusahaan <ArrowRight :size="19" aria-hidden="true" />
-              </button>
-            </div>
           </div>
 
           <figure class="hero-art" data-enter>
@@ -238,7 +243,6 @@ onBeforeUnmount(() => {
             <p class="eyebrow"><span class="eyebrow-line"></span> COMPANY PROFILE</p>
             <h1 id="company-title">{{ project.contractor }}</h1>
             <p class="lede">Kontraktor pelaksana proyek perkuatan dinding talud saluran induk {{ project.airport }}.</p>
-            <button class="text-button" type="button" @click="goTo(2)">Lihat detail proyek <ArrowRight :size="17" aria-hidden="true" /></button>
           </div>
           <div class="company-logo-panel" data-enter>
             <img :src="gimika" alt="Gimika Sugih Mukti Kancana" />
@@ -271,12 +275,15 @@ onBeforeUnmount(() => {
               </ul>
             </article>
           </div>
-          <div data-enter><button class="text-button" type="button" @click="goTo(3)">Lihat jadwal pelaksanaan <ArrowRight :size="17" /></button></div>
         </section>
 
         <TimelineSlide v-else-if="active === 3" />
 
-        <MapSlide v-else ref="mapSlide" />
+        <MapSlide v-else-if="active === 4" ref="mapSlide" />
+
+        <section v-else class="closing-slide slide" aria-labelledby="closing-title">
+          <h1 id="closing-title" data-enter>Terima <em>Kasih</em></h1>
+        </section>
       </div>
     </main>
 
@@ -291,11 +298,11 @@ onBeforeUnmount(() => {
         <span v-for="(_, index) in slides" :key="index" :class="{ 'is-reached': index <= active }"></span>
       </div>
       <div class="deck-controls">
-        <button class="arrow-button" type="button" aria-label="Slide sebelumnya" :disabled="active === 0" @click="goTo(active - 1)">
-          <ArrowLeft :size="20" />
+        <button class="arrow-button" type="button" aria-label="Sebelumnya" :disabled="active === 0" @click="advance(-1)">
+          <ArrowLeft :size="20" aria-hidden="true" />
         </button>
-        <button class="arrow-button" type="button" aria-label="Slide berikutnya" :disabled="active === slides.length - 1" @click="goTo(active + 1)">
-          <ArrowRight :size="20" />
+        <button class="primary-button deck-next" type="button" :disabled="active === slides.length - 1" @click="advance(1)">
+          Berikutnya <ArrowRight :size="18" aria-hidden="true" />
         </button>
       </div>
     </footer>
