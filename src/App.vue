@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapP
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
 import MapSlide from './components/MapSlide.vue'
+import SafetySlide from './components/SafetySlide.vue'
 import cover from './assets/soekarno-hatta.webp'
 import gimika from './assets/gimika.png'
 import inJourney from './assets/injourney-airports.png'
@@ -30,6 +31,7 @@ function fitStage() {
   content.style.setProperty('--stage-fit', Math.min(widthScale, availableHeight / content.offsetHeight))
 }
 const mapSlide = ref(null)
+const safetySlide = ref(null)
 const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -103,12 +105,12 @@ function syncSlide() {
 }
 
 async function advance(direction) {
-  if (mapSlide.value?.navigate(direction)) return
-  const returningToMap = direction < 0 && slides[active.value].id === 'thanks'
+  if (mapSlide.value?.navigate(direction) || safetySlide.value?.navigate(direction)) return
   goTo(active.value + direction)
-  if (returningToMap) {
+  if (direction < 0) {
     await nextTick()
     mapSlide.value?.resumeAtEnd()
+    safetySlide.value?.resumeAtEnd()
   }
 }
 
@@ -280,6 +282,8 @@ onBeforeUnmount(() => {
         <TimelineSlide v-else-if="active === 3" />
 
         <MapSlide v-else-if="active === 4" ref="mapSlide" />
+
+        <SafetySlide v-else-if="slides[active].id === 'k3'" ref="safetySlide" />
 
         <section v-else class="closing-slide slide" aria-labelledby="closing-title">
           <h1 id="closing-title" data-enter>Terima <em>Kasih</em></h1>

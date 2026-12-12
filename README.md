@@ -1,6 +1,6 @@
 # Gimika · Kickoff Meeting
 
-Presentasi kickoff untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Enam slide mencakup pembukaan, profil perusahaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, peta interaktif bandara, dan penutup.
+Presentasi kickoff untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Tujuh slide mencakup pembukaan, profil perusahaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, peta interaktif bandara, manajemen K3, dan penutup.
 
 ## Menjalankan presentasi
 

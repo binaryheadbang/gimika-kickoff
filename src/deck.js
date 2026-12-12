@@ -3,7 +3,6 @@ import northExcavation from './assets/method/normalisasi-sequence-excavation.web
 import northHauling from './assets/method/normalisasi-sequence-hauling.webp'
 import northGrading from './assets/method/normalisasi-sequence-grading.webp'
 import northSurvey from './assets/method/normalisasi-sequence-survey.webp'
-import basinDewatering from './assets/method/basin-sequence-dewatering.webp'
 import basinExcavation from './assets/method/basin-sequence-excavation.webp'
 import basinHauling from './assets/method/basin-sequence-hauling.webp'
 import basinSurvey from './assets/method/basin-sequence-survey.webp'
@@ -14,6 +13,7 @@ export const slides = [
   { id: 'project', label: 'Detail Proyek' },
   { id: 'timeline', label: 'Jadwal' },
   { id: 'map', label: 'Layout Pekerjaan' },
+  { id: 'k3', label: 'K3' },
   { id: 'thanks', label: 'Terima Kasih' },
 ]
 
@@ -40,8 +40,7 @@ export const workScope = [
 ]
 
 const drainageMethod = {
-  dewatering: { title: 'Dewatering', description: 'Gunakan dua pompa 6 inci yang beroperasi 24 jam.' },
-  hauling: { title: 'Pengangkutan Material', description: 'Muat material ke dump truck dan angkut ke lokasi pembuangan resmi AP II sekitar 5 km.' },
+  hauling: { title: 'Pengangkutan Material', description: 'Muat material ke dump truck dan angkut ke lokasi pembuangan resmi.' },
   inspection: { title: 'Pemeriksaan Elevasi', description: 'Periksa elevasi dasar saluran (invert) terhadap elevasi rencana menggunakan waterpass.' },
 }
 
@@ -72,7 +71,6 @@ export const drainagePackage = {
       volume: 35640,
       weight: 0.2313,
       method: [
-        illustratedStep(drainageMethod.dewatering, basinDewatering, 'Ilustrasi dewatering pada Stelling Basin'),
         illustratedStep(
           { title: 'Pengerukan Sedimen', description: 'Keruk sedimen Stelling Basin dari darat secara bertahap per lapisan 50 cm menggunakan Excavator Long Arm.' },
           basinExcavation,
