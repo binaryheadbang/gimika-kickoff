@@ -9,12 +9,12 @@ import basinSurvey from './assets/method/basin-sequence-survey.webp'
 
 export const slides = [
   { id: 'opening', label: 'Pembukaan' },
-  { id: 'company-profile', label: 'Company Profile' },
+  { id: 'organization', label: 'Struktur Organisasi' },
   { id: 'project', label: 'Detail Proyek' },
   { id: 'timeline', label: 'Jadwal' },
-  { id: 'k3', label: 'K3' },
   { id: 'access', label: 'Akses Masuk Pekerjaan' },
   { id: 'map', label: 'Layout Pekerjaan' },
+  { id: 'k3', label: 'K3' },
   { id: 'thanks', label: 'Terima Kasih' },
 ]
 

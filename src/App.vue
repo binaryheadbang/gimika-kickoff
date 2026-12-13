@@ -1,8 +1,9 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize, Smartphone, RotateCw } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
+import OrganizationSlide from './components/OrganizationSlide.vue'
 import AccessSlide from './components/AccessSlide.vue'
 import { accessMap } from './accessRoute'
 import MapSlide from './components/MapSlide.vue'
@@ -17,16 +18,19 @@ import { safetyTopics } from './safetyTopics'
 import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } from './mapImages'
 import { preloadPresentation } from './preload'
 
-const indexFromHash = () => slides.findIndex(({ id }) => location.hash === '#' + id)
+function indexFromHash() {
+  const id = location.hash === '#company-profile' ? 'organization' : location.hash.slice(1)
+  return slides.findIndex((slide) => slide.id === id)
+}
 const active = ref(Math.max(0, indexFromHash()))
 const stage = ref(null)
-const fitLandscape = matchMedia('(orientation: landscape) and (pointer: coarse)')
+const fitTouchDeck = matchMedia('(pointer: coarse)')
 let stageObserver
 
 function fitStage() {
   const content = stage.value
   const viewport = content?.parentElement
-  if (!viewport || !fitLandscape.matches || !content.offsetHeight) return
+  if (!viewport || !fitTouchDeck.matches || !content.offsetHeight) return
 
   const widthScale = Math.min(1, (viewport.clientWidth - 2) / content.offsetWidth)
   const availableHeight = viewport.clientHeight - 2
@@ -38,7 +42,6 @@ const accessSlide = ref(null)
 const safetySlide = ref(null)
 const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let slideAnimation
 let mapTransition
 let switchingMap = false
@@ -185,7 +188,7 @@ async function toggleFullscreen() {
 
 onMounted(() => {
   stageObserver = new ResizeObserver(fitStage)
-  fitLandscape.addEventListener('change', fitStage)
+  fitTouchDeck.addEventListener('change', fitStage)
   window.addEventListener('hashchange', syncSlide)
   window.addEventListener('keydown', onKey)
   document.addEventListener('fullscreenchange', syncFullscreen)
@@ -203,7 +206,7 @@ watch(stage, (element) => {
 onBeforeUnmount(() => {
   loadController?.abort()
   stageObserver?.disconnect()
-  fitLandscape.removeEventListener('change', fitStage)
+  fitTouchDeck.removeEventListener('change', fitStage)
   slideAnimation?.revert()
   window.removeEventListener('hashchange', syncSlide)
   window.removeEventListener('keydown', onKey)
@@ -225,16 +228,6 @@ onBeforeUnmount(() => {
     </section>
   </main>
   <template v-else>
-  <section class="rotate-prompt" aria-labelledby="rotate-title">
-    <div>
-      <div class="rotate-illustration" aria-hidden="true">
-        <Smartphone :size="54" :stroke-width="1.6" />
-        <RotateCw :size="25" :stroke-width="1.8" />
-      </div>
-      <h1 id="rotate-title">Putar perangkat Anda</h1>
-      <p>Gunakan posisi lanskap untuk melihat presentasi.</p>
-    </div>
-  </section>
   <div class="deck-shell">
     <header class="masthead">
       <a class="brand" href="#opening" @click.prevent="goTo(0)" aria-label="Gimika dan InJourney Airports, kembali ke pembukaan">
@@ -282,16 +275,7 @@ onBeforeUnmount(() => {
           </figure>
         </section>
 
-        <section v-else-if="active === 1" class="company-slide slide" aria-labelledby="company-title">
-          <div data-enter class="company-identity">
-            <p class="eyebrow"><span class="eyebrow-line"></span> COMPANY PROFILE</p>
-            <h1 id="company-title">{{ project.contractor }}</h1>
-            <p class="lede">Kontraktor pelaksana proyek perkuatan dinding talud saluran induk {{ project.airport }}.</p>
-          </div>
-          <div class="company-logo-panel" data-enter>
-            <img :src="gimika" alt="Gimika Sugih Mukti Kancana" />
-          </div>
-        </section>
+        <OrganizationSlide v-else-if="slides[active].id === 'organization'" />
 
         <section v-else-if="active === 2" class="project-slide slide" aria-labelledby="project-title">
           <div class="section-heading" data-enter>

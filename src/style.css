@@ -197,7 +197,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   .hero-art { height: clamp(340px, 60vh, 550px); }
 }
 
-@media (max-width: 710px) and (orientation: portrait) {
+@media (max-width: 710px) and (orientation: portrait) and (pointer: fine) {
   .deck-shell { padding-inline: clamp(16px, 4.7vw, 27px); }
   .masthead { grid-template-columns: 1fr auto; gap: 12px 6px; padding-block: 14px; }
   .tabs { grid-column: 1 / -1; justify-self: start; grid-row: 2; max-width: 100%; }
@@ -250,10 +250,10 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .schedule-month .bar-end { margin-right: 4px; border-radius: 0 5px 5px 0; }
 .schedule-legend { display: flex; align-items: center; gap: 7px; }
 .schedule-legend span { width: 24px; height: 8px; border-radius: 3px; background: linear-gradient(90deg, var(--schedule-colors)); }
-@media (max-width: 710px) and (orientation: portrait) {
+@media (max-width: 710px) and (orientation: portrait) and (pointer: fine) {
   .tabs { overflow-x: auto; }
 }
-@media (max-width: 370px) and (orientation: portrait) {
+@media (max-width: 370px) and (orientation: portrait) and (pointer: fine) {
   .tabs button { padding-inline: 6px; font-size: 11px; }
 }
 
@@ -298,27 +298,34 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .sequence-picture { position: relative; min-height: clamp(190px, 42vh, 420px); background: #e4effa; border-radius: 8px; overflow: hidden; }
 .sequence-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .sequence-figures figcaption { padding-top: 5px; color: var(--muted); font-size: 12px; }
-.stage:has(:is(.work-sequence, .safety-detail-page)) { align-items: stretch; }
+.stage:has(:is(.work-sequence, .safety-detail-page, .organization-slide)) { align-items: stretch; }
 .stage:has(.safety-detail-page) { padding-block: clamp(12px, 2.8vh, 34px); }
 .map-slide:has(.work-sequence) { grid-template-rows: auto minmax(0, 1fr); }
 .map-panel:has(.work-sequence) { grid-template-columns: minmax(0, 1fr); }
 .work-sequence .sequence-visual { align-self: stretch; }
 
-@media (max-width: 710px) and (orientation: portrait) {
+@media (max-width: 710px) and (orientation: portrait) and (pointer: fine) {
   .work-sequence { grid-template-columns: minmax(0, 1fr); }
   .sequence-placeholder { min-height: clamp(140px, 45vw, 240px); }
 }
 
-.rotate-prompt { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
-  .deck-shell { display: none; }
-  .rotate-prompt { display: grid; min-height: 100svh; place-items: center; padding: 28px; text-align: center; }
-  .rotate-prompt h1 { margin: 14px 0 6px; font: 700 clamp(23px, 6vw, 32px)/1.1 var(--display); }
-  .rotate-prompt p { color: var(--muted); font-size: 15px; }
-  .rotate-illustration { display: inline-flex; align-items: start; gap: 5px; color: var(--blue); }
-  .rotate-illustration svg:first-child { transform: rotate(-25deg); }
+  .deck-shell {
+    position: fixed;
+    top: 0;
+    left: 100dvw;
+    width: 100dvh;
+    height: 100dvw;
+    max-width: none;
+    margin: 0;
+    transform: rotate(90deg);
+    transform-origin: top left;
+    --deck-short-side: 100svw;
+  }
 }
-@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px) {
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px),
+       (orientation: portrait) and (pointer: coarse) and (max-width: 550px) {
   .deck-shell { padding-inline: 3.5vw; }
   .masthead { min-height: 47px; gap: 8px; }
   .masthead .brand-gimika { width: clamp(55px, 10vw, 84px); }
@@ -335,7 +342,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   .lede { font-size: clamp(12px, 2.2vw, 17px); }
   .project-period { margin-top: 12px; }
   .primary-button { min-height: 37px; }
-  .hero-art { height: clamp(175px, calc(100svh - 120px), 400px); border-radius: 16px; }
+  .hero-art { height: clamp(175px, calc(var(--deck-short-side, 100svh) - 120px), 400px); border-radius: 16px; }
   .project-slide .section-heading h1 { font-size: clamp(30px, 5.4vw, 52px); }
   .project-slide, .map-slide, .schedule-slide { gap: 9px; }
   .contract-card, .scope-card, .map-info, .work-sequence { padding: 12px; }
@@ -353,7 +360,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   .schedule-month span { height: 8px; }
 }
 
-@media (orientation: landscape) and (pointer: coarse) {
+@media (pointer: coarse) {
   html, body { overflow: hidden; overscroll-behavior: none; }
   .stage-viewport { position: relative; overflow: clip; }
   .stage {
@@ -387,8 +394,6 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   pointer-events: none;
 }
 
-.company-slide { display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; gap: clamp(24px, 4vw, 65px); }
-.company-identity h1 { margin: 12px 0 17px; font: 700 clamp(30px, 4.8vw, 67px)/1.02 var(--display); letter-spacing: -.045em; }
 .closing-slide {
   display: grid;
   min-height: min(46vh, 420px);
@@ -400,6 +405,30 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   letter-spacing: -.06em;
 }
 .closing-slide em { color: var(--blue); font-style: normal; }
+.organization-slide { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(8px, 2vh, 20px); }
+.organization-slide .section-heading h1 { font-size: clamp(25px, 4.2vw, 58px); }
+.organization-chart { position: relative; width: min(100%, 1040px); margin-inline: auto; }
+.organization-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.organization-lines path { fill: none; stroke: #91b0d0; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.organization-roles { display: grid; grid-template: repeat(6, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); height: 100%; margin: 0; padding: 0; list-style: none; }
+.organization-role {
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  margin: clamp(3px, .75vh, 8px) clamp(4px, 1.15vw, 18px);
+  padding: clamp(3px, .8vh, 10px) 4px;
+  border: 1px solid #a6c3e1;
+  border-radius: 9px;
+  background: #f7fbff;
+  text-align: center;
+  line-height: 1.12;
+}
+.organization-role span { color: #315e89; font-size: clamp(10px, 1.2vw, 16px); font-weight: 700; }
+.organization-role strong { color: #142c48; font: 750 clamp(12px, 1.52vw, 23px)/1.12 var(--display); }
+.organization-role-lead { background: #13375c; border-color: #13375c; }
+.organization-role-lead :is(span, strong) { color: #fff; }
+.organization-role-safety { background: #eaf4ff; border-color: #7aaadc; }
 .safety-slide { display: grid; gap: clamp(10px, 1.7vh, 18px); }
 .access-map { overflow: hidden; margin: 0; }
 .access-map > svg:not(.map-compass) { display: block; width: 100%; height: 100%; }
@@ -562,7 +591,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 }
 .safety-contact-locate[aria-pressed="true"] { background: var(--blue); color: white; }
 .safety-contact-directions { display: inline-flex; align-items: center; gap: 3px; width: fit-content; color: var(--blue); font-size: 12px; }
-@media (max-width: 710px) and (orientation: portrait) {
+@media (max-width: 710px) and (orientation: portrait) and (pointer: fine) {
   .safety-contact-layout { grid-template-columns: 1fr; }
   .safety-contact-sidebar { overflow: visible; }
 }
@@ -631,13 +660,11 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .safety-risk-level strong { font-size: 12px; }
 .safety-risk-high { background: #fde8e5; color: #942b23; }
 .safety-risk-extreme { background: #942b23; color: #fff; }
-.company-logo-panel { display: grid; place-items: center; min-height: clamp(210px, 35vh, 410px); padding: 24px; background: white; border: 1px solid var(--line); border-radius: 20px; }
-.company-logo-panel img { width: min(100%, 360px); height: auto; }
-@media (max-width: 710px) and (orientation: portrait) {
-  .company-slide { grid-template-columns: 1fr; }
+@media (max-width: 710px) and (orientation: portrait) and (pointer: fine) {
   .safety-detail-layout, .safety-examples { grid-template-columns: 1fr; }
 }
-@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px) {
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px),
+       (orientation: portrait) and (pointer: coarse) and (max-width: 550px) {
   .safety-zero-card {
     gap: 14px;
     padding: 12px;
@@ -645,7 +672,8 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   .safety-zero-mark { width: 60px; }
   .safety-zero-mark > svg { width: 32px; height: 32px; }
 }
-@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px) {
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px),
+       (orientation: portrait) and (pointer: coarse) and (max-width: 550px) {
   .masthead { grid-template-columns: auto minmax(0, 1fr) auto; }
   .masthead .tabs { justify-self: center; max-width: 100%; overflow-x: auto; }
 }
@@ -875,7 +903,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   padding: 7px 5px;
   text-align: left;
 }
-@media (orientation: landscape) and (pointer: coarse) {
+@media (pointer: coarse) {
   .stage:has(.map-slide-expanded) {
     --map-top-clearance: calc(56px / var(--stage-fit, 1));
     --map-bottom-clearance: calc(38px / var(--stage-fit, 1));
@@ -883,14 +911,15 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   }
   .deck-shell:has(.map-slide-expanded) .deck-footer { min-height: 46px; }
 }
-@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px) {
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px),
+       (orientation: portrait) and (pointer: coarse) and (max-width: 550px) {
   .map-slide-expanded .map-sidebar-heading { margin-bottom: 10px; padding-bottom: 8px; }
   .map-slide-expanded .work-menu-title { margin-bottom: 8px; }
   .map-info :is(.map-work-group summary, .map-group-button) { padding-block: 8px; }
   .map-info .location-metrics > div,
   .map-info .work-item-button { padding-block: 7px; }
 }
-@media (max-width: 710px) and (orientation: portrait) {
+@media (max-width: 710px) and (orientation: portrait) and (pointer: fine) {
   .deck-shell:has(.map-slide-expanded) { --map-top-clearance: 130px; --map-bottom-clearance: 74px; }
   .map-slide-expanded .map-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(150px, 35dvh); }
   .map-slide-expanded .map-info { padding-top: 12px; }
