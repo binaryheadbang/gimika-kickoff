@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { ArrowLeft, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
 import { gsap } from 'gsap'
+import MapCompass from './MapCompass.vue'
 import { culvertMethods } from '../culvertMethods'
 import { additionalMapWork, drainagePackage, locations, project } from '../deck'
 import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } from '../mapImages'
@@ -411,17 +412,7 @@ defineExpose({ reset, navigate, resumeAtEnd })
               </button>
             </figure>
           </Transition>
-          <svg class="map-compass" viewBox="0 0 68 68" role="img" aria-label="Kompas, utara di bagian atas peta">
-            <circle cx="34" cy="34" r="32" fill="#10253e" fill-opacity=".92" stroke="#9bbbd8" />
-            <path d="M34 18 42 42 34 37 26 42Z" fill="#8addff" />
-            <path d="M34 18 34 37 26 42Z" fill="#fff" />
-            <g fill="#fff" text-anchor="middle" font-size="9" font-weight="700">
-              <text x="34" y="14">U</text>
-              <text x="55" y="37">T</text>
-              <text x="34" y="58">S</text>
-              <text x="13" y="37">B</text>
-            </g>
-          </svg>
+          <MapCompass />
         </div>
         <div class="map-area-footer">
           <div class="map-country"><MapPin :size="15" aria-hidden="true" /> CGK · {{ project.city }}</div>

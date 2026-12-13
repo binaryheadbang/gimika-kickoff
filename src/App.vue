@@ -3,6 +3,8 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize, Smartphone, RotateCw } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
+import AccessSlide from './components/AccessSlide.vue'
+import { accessMap } from './accessRoute'
 import MapSlide from './components/MapSlide.vue'
 import SafetySlide from './components/SafetySlide.vue'
 import cover from './assets/soekarno-hatta.webp'
@@ -11,6 +13,7 @@ import inJourney from './assets/injourney-airports.png'
 import { drainagePackage, project, slides, workScope } from './deck'
 import { culvertMethods } from './culvertMethods'
 import { taludMethod } from './taludMethods'
+import { safetyTopics } from './safetyTopics'
 import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } from './mapImages'
 import { preloadPresentation } from './preload'
 
@@ -31,11 +34,14 @@ function fitStage() {
   content.style.setProperty('--stage-fit', Math.min(widthScale, availableHeight / content.offsetHeight))
 }
 const mapSlide = ref(null)
+const accessSlide = ref(null)
 const safetySlide = ref(null)
 const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let slideAnimation
+let mapTransition
+let switchingMap = false
 const ready = ref(false)
 const loadFailed = ref(false)
 const loaded = ref(0)
@@ -49,8 +55,12 @@ const figureUrls = [
 ].flatMap(({ figures }) => figures?.map(({ src }) => src) ?? [])
 
 const presentationImages = [
-  gimika, inJourney, cover, airportOverview, mobileAirportOverview,
+  gimika, inJourney, cover, airportOverview, mobileAirportOverview, accessMap,
   ...Object.values(detailImages), ...Object.values(locationPhotos), ...figureUrls,
+  ...safetyTopics.flatMap(({ map, items }) => map ? [map, ...items.flatMap(({ photo }) => photo ? [photo.src] : [])] : []),
+  ...safetyTopics.flatMap(({ items }) => items.flatMap(({ illustration, illustrations }) =>
+    (illustrations ?? (illustration ? [illustration] : [])).map(({ still }) => still),
+  )),
 ]
 
 async function preparePresentation() {
@@ -86,32 +96,64 @@ function animateSlide() {
   }, stage.value)
 }
 
-async function changeSlide(index) {
+async function changeSlide(index, resume = false) {
   if (index < 0 || index >= slides.length || index === active.value) return
-  slideAnimation?.revert()
-  active.value = index
-  await nextTick()
-  animateSlide()
+  const from = slides[active.value].id
+  const to = slides[index].id
+  const betweenMaps = (from === 'access' && to === 'map') || (from === 'map' && to === 'access')
+  const updateSlide = async () => {
+    slideAnimation?.revert()
+    active.value = index
+    await nextTick()
+    if (resume) {
+      accessSlide.value?.resumeAtEnd()
+      mapSlide.value?.resumeAtEnd()
+      safetySlide.value?.resumeAtEnd()
+    }
+  }
+
+  mapTransition?.skipTransition()
+  if (!betweenMaps || reduceMotion.matches || !document.startViewTransition) {
+    await updateSlide()
+    animateSlide()
+    return
+  }
+
+  switchingMap = true
+  document.documentElement.classList.add('map-crossfade')
+  const transition = document.startViewTransition(async () => {
+    try {
+      await updateSlide()
+    } finally {
+      switchingMap = false
+    }
+  })
+  mapTransition = transition
+  try {
+    await transition.finished
+  } finally {
+    if (mapTransition === transition) {
+      mapTransition = undefined
+      document.documentElement.classList.remove('map-crossfade')
+    }
+  }
 }
 
-function goTo(index) {
-  if (index < 0 || index >= slides.length || index === active.value) return
+function goTo(index, resume = false) {
+  if (switchingMap || index < 0 || index >= slides.length || index === active.value) return
   history.pushState(null, '', '#' + slides[index].id)
-  changeSlide(index)
+  changeSlide(index, resume)
 }
 
-function syncSlide() {
+async function syncSlide() {
+  if (switchingMap) await mapTransition?.updateCallbackDone
   changeSlide(Math.max(0, indexFromHash()))
 }
 
-async function advance(direction) {
-  if (mapSlide.value?.navigate(direction) || safetySlide.value?.navigate(direction)) return
-  goTo(active.value + direction)
-  if (direction < 0) {
-    await nextTick()
-    mapSlide.value?.resumeAtEnd()
-    safetySlide.value?.resumeAtEnd()
-  }
+function advance(direction) {
+  if (switchingMap) return
+  if (accessSlide.value?.navigate(direction) || mapSlide.value?.navigate(direction) || safetySlide.value?.navigate(direction)) return
+  goTo(active.value + direction, direction < 0)
 }
 
 function onKey(event) {
@@ -281,7 +323,9 @@ onBeforeUnmount(() => {
 
         <TimelineSlide v-else-if="active === 3" />
 
-        <MapSlide v-else-if="active === 4" ref="mapSlide" />
+        <AccessSlide v-else-if="slides[active].id === 'access'" ref="accessSlide" />
+
+        <MapSlide v-else-if="slides[active].id === 'map'" ref="mapSlide" />
 
         <SafetySlide v-else-if="slides[active].id === 'k3'" ref="safetySlide" />
 
