@@ -403,61 +403,65 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .safety-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .safety-slide .section-heading h1 { font-size: clamp(34px, 4.4vw, 62px); }
 .safety-count { color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
-.safety-targets {
+.safety-visual-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 1.6vw, 22px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.5vw, 21px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.safety-target {
+.safety-visual-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.safety-visual-risks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.safety-visual-scenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.safety-visual-flow { gap: clamp(17px, 2.2vw, 32px); }
+.safety-visual-card {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: clamp(13px, 1.7vw, 25px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   min-width: 0;
-  padding: clamp(14px, 2vw, 28px);
-  border: 1px solid #d2e3f5;
+  padding: clamp(13px, 1.7vw, 24px);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: white;
 }
-.safety-target-icon {
+:is(.safety-visual-targets, .safety-visual-scenarios) .safety-visual-card { flex-direction: row; align-items: center; }
+.safety-visual-icon {
   display: grid;
-  flex: 0 0 clamp(54px, 5vw, 76px);
+  flex: 0 0 auto;
+  width: clamp(54px, 5vw, 76px);
   aspect-ratio: 1;
   place-items: center;
   border-radius: 12px;
   background: #eaf4ff;
   color: var(--blue);
 }
-.safety-target h2 { margin: 0 0 5px; color: var(--blue); font: 700 clamp(17px, 2vw, 29px)/1.15 var(--display); }
-.safety-target p { color: var(--muted); font-size: clamp(12px, 1.15vw, 16px); line-height: 1.4; }
-.safety-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(8px, 1.4vh, 14px); }
-.safety-card {
-  padding: clamp(10px, 1.45vw, 19px);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: white;
-  font-size: clamp(12px, 1.05vw, 15px);
-  line-height: 1.4;
+.safety-visual-copy h2 { margin: 0 0 5px; color: var(--ink); font: 700 clamp(17px, 1.7vw, 25px)/1.15 var(--display); }
+.safety-visual-targets h2 { color: var(--blue); font-size: clamp(19px, 2.2vw, 32px); }
+.safety-visual-copy p, .safety-note { color: var(--muted); font-size: clamp(13px, 1.15vw, 16px); line-height: 1.4; }
+.safety-risk-level {
+  display: inline-block;
+  margin: 1px 0 7px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fff2d8;
+  color: #75460d;
+  font-size: 11px;
+  font-weight: 750;
 }
-.safety-card h2 { font: 700 clamp(16px, 1.55vw, 23px)/1.15 var(--display); }
-.safety-card ul { margin: 7px 0 0; padding-left: 1.25em; }
-.safety-card li + li { margin-top: 3px; }
-.safety-card p { margin-top: 7px; }
-.safety-table-wrap { padding: 0; overflow: hidden; }
-.safety-table { width: 100%; border-collapse: collapse; text-align: left; }
-.safety-table :is(th, td) { padding: clamp(6px, 1vh, 11px) clamp(7px, 1.45vw, 18px); vertical-align: top; }
-.safety-table thead { background: #eaf4ff; color: var(--blue); }
-.safety-table tbody tr { border-top: 1px solid var(--line); }
-.safety-table tbody th { width: 17%; }
-.safety-table tbody td:first-of-type { width: 28%; }
+.safety-risk-high { background: #fde8e5; color: #942b23; }
+.safety-visual-copy .safety-risk-control { margin-top: 6px; color: var(--blue); font-weight: 700; }
+.safety-flow-arrow { position: absolute; top: 50%; right: calc(clamp(17px, 2.2vw, 32px) / -2); transform: translate(50%, -50%); color: var(--blue); }
+.safety-note { margin-inline: 2px; }
 .company-logo-panel { display: grid; place-items: center; min-height: clamp(210px, 35vh, 410px); padding: 24px; background: white; border: 1px solid var(--line); border-radius: 20px; }
 .company-logo-panel img { width: min(100%, 360px); height: auto; }
 @media (max-width: 710px) and (orientation: portrait) {
   .company-slide { grid-template-columns: 1fr; }
-  .safety-grid { grid-template-columns: 1fr; }
-  .safety-targets { grid-template-columns: 1fr; }
+  .safety-visual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .safety-visual-targets, .safety-visual-flow { grid-template-columns: 1fr; }
+  .safety-flow-arrow { inset: auto auto -10px 50%; transform: translate(-50%, 50%) rotate(90deg); }
 }
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 550px) {
   .masthead { grid-template-columns: auto minmax(0, 1fr) auto; }
