@@ -25,6 +25,7 @@ function indexFromHash() {
 const active = ref(Math.max(0, indexFromHash()))
 const stage = ref(null)
 const fitTouchDeck = matchMedia('(pointer: coarse)')
+const sidewaysDeck = matchMedia('(orientation: portrait) and (pointer: coarse)')
 let stageObserver
 
 function fitStage() {
@@ -42,6 +43,7 @@ const accessSlide = ref(null)
 const safetySlide = ref(null)
 const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let slideAnimation
 let mapTransition
 let switchingMap = false
@@ -116,9 +118,15 @@ async function changeSlide(index, resume = false) {
   }
 
   mapTransition?.skipTransition()
-  if (!betweenMaps || reduceMotion.matches || !document.startViewTransition) {
+  if (!betweenMaps || sidewaysDeck.matches || reduceMotion.matches || !document.startViewTransition) {
     await updateSlide()
-    animateSlide()
+    if (betweenMaps && sidewaysDeck.matches && !reduceMotion.matches && stage.value) {
+      slideAnimation = gsap.context(() => {
+        gsap.from(stage.value, { opacity: 0.75, duration: 0.35, clearProps: 'opacity' })
+      }, stage.value)
+    } else {
+      animateSlide()
+    }
     return
   }
 

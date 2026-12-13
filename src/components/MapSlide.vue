@@ -366,7 +366,7 @@ defineExpose({ reset, navigate, resumeAtEnd })
           <div ref="mapCanvas" class="map-canvas" role="group" aria-label="Citra satelit Bandara Soekarno-Hatta">
             <div class="map-land" :style="cameraStyle">
               <picture>
-                <source media="(orientation: landscape) and (pointer: coarse)" :srcset="mobileAirportOverview" />
+                <source media="(pointer: coarse)" :srcset="mobileAirportOverview" />
                 <img class="map-base" :src="airportOverview" width="1792" height="1041" decoding="async" fetchpriority="high"
                   alt="Tampak atas landasan pacu dan terminal Bandara Soekarno-Hatta" />
               </picture>

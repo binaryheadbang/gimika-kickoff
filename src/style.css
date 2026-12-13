@@ -905,10 +905,14 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 }
 @media (pointer: coarse) {
   .stage:has(.map-slide-expanded) {
-    --map-top-clearance: calc(56px / var(--stage-fit, 1));
-    --map-bottom-clearance: calc(38px / var(--stage-fit, 1));
-    height: var(--stage-fit-height, 430px);
+    --map-top-clearance: 58px;
+    --map-bottom-clearance: 48px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
   }
+  .map-slide-expanded .map-panel { grid-template-columns: minmax(0, 1fr) clamp(180px, 30%, 310px); }
   .deck-shell:has(.map-slide-expanded) .deck-footer { min-height: 46px; }
 }
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 550px),
