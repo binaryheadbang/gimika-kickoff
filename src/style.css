@@ -79,7 +79,6 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .hero-location > div { display: grid; gap: 3px; }
 .hero-location strong { font: 700 clamp(17px, 1.65vw, 24px)/1.13 var(--display); }
 .hero-location span { font-size: 13px; color: #e5efff; }
-.hero-caption a { justify-self: start; font-size: 10px; color: #ebf3ff; text-decoration: underline; text-underline-offset: 3px; }
 
 .deck-footer { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 27px; min-height: 78px; border-top: 1px solid var(--line); }
 .slide-count { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-family: var(--display); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -127,8 +126,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .map-compass { position: absolute; inset: 12px auto auto 12px; z-index: 2; width: clamp(48px, 4.8vw, 66px); height: auto; pointer-events: none; filter: drop-shadow(0 2px 4px #08183166); }
 .map-land { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
 .map-base, .map-detail { display: block; }
-/* The overview export extends north and east of the original map coordinate grid. */
-.map-base { position: absolute; left: 0; top: -17%; width: 118%; height: 118%; }
+.map-base { position: absolute; }
 .map-detail { position: absolute; height: auto; }
 .work-area-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .work-area-overlay path { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -734,18 +732,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   text-shadow: 0 1px 4px #091a2c, 0 1px 9px #091a2c;
 }
 .stage-viewport:has(.map-slide-expanded) { position: absolute; inset: 0; overflow: hidden; }
-.map-crossfade .stage-viewport { view-transition-name: work-map; }
-.map-crossfade .masthead { view-transition-name: work-map-header; }
-.map-crossfade .deck-footer { view-transition-name: work-map-footer; }
-.map-crossfade::view-transition-group(work-map) { animation-duration: 540ms; }
-.map-crossfade::view-transition-old(work-map),
-.map-crossfade::view-transition-new(work-map) { animation-duration: 540ms; animation-timing-function: ease-in-out; }
-.map-crossfade::view-transition-old(root),
-.map-crossfade::view-transition-old(work-map-header),
-.map-crossfade::view-transition-old(work-map-footer) { animation: none; opacity: 0; }
-.map-crossfade::view-transition-new(root),
-.map-crossfade::view-transition-new(work-map-header),
-.map-crossfade::view-transition-new(work-map-footer) { animation: none; }
+.map-flight { position: absolute; inset: 0 auto auto 0; z-index: 1; background: #edf5fc; pointer-events: none; }
 .stage:has(.map-slide-expanded) { height: 100%; align-items: stretch; padding: 0; }
 .map-slide-expanded { min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .map-slide-expanded .map-panel {

@@ -1,3 +1,4 @@
+import { overviewBounds } from './satelliteMap'
 import { taludMethod } from './taludMethods'
 import northExcavation from './assets/method/normalisasi-sequence-excavation.webp'
 import northHauling from './assets/method/normalisasi-sequence-hauling.webp'
@@ -143,7 +144,6 @@ const normalisasiCoordinates = [
 ]
 
 // Web Mercator extent of the overview raster and the SVG overlay dimensions.
-const overviewBounds = { west: 11867436.607554901, east: 11877456.05661352, south: -686045.25104467373, north: -680223.40320299554 }
 function mapPoint([latitude, longitude]) {
   const radians = Math.PI / 180
   const x = 6378137 * longitude * radians
@@ -216,6 +216,7 @@ export const locations = [
     x: 0.60026363636364,
     y: 0.14676056338028,
     scale: 1.225,
+    detailScale: 1.75,
     centerPin: true,
     showPin: false,
     mapArea: {

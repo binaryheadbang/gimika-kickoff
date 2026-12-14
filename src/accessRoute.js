@@ -1,9 +1,5 @@
-import accessMap from './assets/cgk-access-pos12.webp'
-
-export { accessMap }
-
 // OSRM driving route from Gerbang Tol Cengkareng to the public road beside Pos 12.
-// Coordinates are projected onto the north-up 1440 × 1300 WGS84 imagery export.
+// Coordinates are projected onto the north-up 1440 × 1300 access-map grid.
 const pos12Route = `
 1250.7,535.9 1247.7,537.6 1246.1,538.4 1243.7,540.1 1241.2,541.7 1237.7,544.4 1231.3,549.2 1227.4,551.6 1210.8,562.5
 1201,568.3 1183.6,578.4 1178.4,581.8 1174.4,584.7 1168.7,589.1 1164.4,592.9 1162.2,595 1153.3,605.3 1141.8,617.6

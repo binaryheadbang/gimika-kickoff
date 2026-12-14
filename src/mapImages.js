@@ -1,5 +1,3 @@
-import airportOverview from './assets/cgk-overview.webp'
-import mobileAirportOverview from './assets/cgk-overview-mobile.webp'
 import basinDetail from './assets/cgk-stelling-basin.webp'
 import culvertADetail from './assets/cgk-culvert-a.webp'
 import culvertAStreet from './assets/cgk-culvert-a-street.webp'
@@ -29,4 +27,3 @@ export const locationPhotos = {
   'culvert-c': culvertCStreet,
   'culvert-d': culvertDStreet,
 }
-export { airportOverview, mobileAirportOverview }

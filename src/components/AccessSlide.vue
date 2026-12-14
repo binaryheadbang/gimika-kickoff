@@ -3,13 +3,14 @@ import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { gsap } from 'gsap'
 import MapCompass from './MapCompass.vue'
 import { ArrowUpRight } from 'lucide-vue-next'
-import { accessDestinations, accessMap } from '../accessRoute'
+import { accessDestinations } from '../accessRoute'
+import { satelliteBounds, satelliteImage } from '../satelliteMap'
 
 const destination = shallowRef(accessDestinations[0])
 const accessStops = computed(() => [...destination.value.approach, destination.value])
 const mapFrame = ref(null)
 const mapAspect = ref(1440 / 1300)
-const targetView = computed(() => {
+function routeView(aspect) {
   const points = destination.value.route.trim().split(/\s+/).map((point) => point.split(',').map(Number))
   points.push([destination.value.x, destination.value.y])
   const xs = points.map(([x]) => x)
@@ -18,12 +19,13 @@ const targetView = computed(() => {
   const right = Math.max(...xs)
   const top = Math.min(...ys)
   const bottom = Math.max(...ys)
-  const width = Math.max(960, right - left + 180, (bottom - top + 170) * mapAspect.value)
-  const height = width / mapAspect.value
+  const width = Math.max(960, right - left + 180, (bottom - top + 170) * aspect)
+  const height = width / aspect
   const x = Math.min(Math.max(0, (left + right - width) / 2), Math.max(0, 1440 - width))
   const y = Math.min(Math.max(0, (top + bottom - height) / 2), Math.max(0, 1300 - height))
   return { x, y, width, height }
-})
+}
+const targetView = computed(() => routeView(mapAspect.value))
 const camera = reactive({ ...targetView.value })
 const mapView = computed(() => [camera.x, camera.y, camera.width, camera.height].join(' '))
 
@@ -65,7 +67,17 @@ function resumeAtEnd() {
   destination.value = accessDestinations.at(-1)
 }
 
-defineExpose({ navigate, resumeAtEnd })
+function flightView(atDestination = false) {
+  const frame = mapFrame.value
+  if (!frame?.clientWidth || !frame.clientHeight) return null
+  return {
+    width: frame.clientWidth,
+    height: frame.clientHeight,
+    view: atDestination ? routeView(frame.clientWidth / frame.clientHeight) : { ...camera },
+  }
+}
+
+defineExpose({ navigate, resumeAtEnd, flightView })
 </script>
 
 <template>
@@ -73,7 +85,7 @@ defineExpose({ navigate, resumeAtEnd })
     <div class="map-panel">
       <figure ref="mapFrame" class="map-area access-map">
         <svg :viewBox="mapView" role="img" :aria-label="`Rute ${accessStops.map(({ name }) => name).join(', ')}.`">
-          <image :href="accessMap" width="1440" height="1300" />
+          <image :href="satelliteImage" v-bind="satelliteBounds" />
           <g :key="destination.id">
             <polyline class="access-route-outline" :points="destination.route" pathLength="1" />
             <polyline class="access-route-line" :points="destination.route" pathLength="1" />

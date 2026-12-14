@@ -5,7 +5,7 @@ import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
 import OrganizationSlide from './components/OrganizationSlide.vue'
 import AccessSlide from './components/AccessSlide.vue'
-import { accessMap } from './accessRoute'
+import { satelliteBounds, satelliteImage } from './satelliteMap'
 import MapSlide from './components/MapSlide.vue'
 import SafetySlide from './components/SafetySlide.vue'
 import cover from './assets/soekarno-hatta.webp'
@@ -15,7 +15,7 @@ import { drainagePackage, project, slides, workScope } from './deck'
 import { culvertMethods } from './culvertMethods'
 import { taludMethod } from './taludMethods'
 import { safetyTopics } from './safetyTopics'
-import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } from './mapImages'
+import { detailImages, locationPhotos } from './mapImages'
 import { preloadPresentation } from './preload'
 
 function indexFromHash() {
@@ -25,7 +25,6 @@ function indexFromHash() {
 const active = ref(Math.max(0, indexFromHash()))
 const stage = ref(null)
 const fitTouchDeck = matchMedia('(pointer: coarse)')
-const sidewaysDeck = matchMedia('(orientation: portrait) and (pointer: coarse)')
 let stageObserver
 
 function fitStage() {
@@ -45,8 +44,8 @@ const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let slideAnimation
-let mapTransition
-let switchingMap = false
+const mapFlight = ref(null)
+let mapTween
 const ready = ref(false)
 const loadFailed = ref(false)
 const loaded = ref(0)
@@ -60,7 +59,7 @@ const figureUrls = [
 ].flatMap(({ figures }) => figures?.map(({ src }) => src) ?? [])
 
 const presentationImages = [
-  gimika, inJourney, cover, airportOverview, mobileAirportOverview, accessMap,
+  gimika, inJourney, cover, satelliteImage,
   ...Object.values(detailImages), ...Object.values(locationPhotos), ...figureUrls,
   ...safetyTopics.flatMap(({ map, items }) => map ? [map, ...items.flatMap(({ photo }) => photo ? [photo.src] : [])] : []),
   ...safetyTopics.flatMap(({ items }) => items.flatMap(({ illustration, illustrations }) =>
@@ -106,63 +105,47 @@ async function changeSlide(index, resume = false) {
   const from = slides[active.value].id
   const to = slides[index].id
   const betweenMaps = (from === 'access' && to === 'map') || (from === 'map' && to === 'access')
-  const updateSlide = async () => {
-    slideAnimation?.revert()
-    active.value = index
-    await nextTick()
-    if (resume) {
-      accessSlide.value?.resumeAtEnd()
-      mapSlide.value?.resumeAtEnd()
-      safetySlide.value?.resumeAtEnd()
-    }
+  const start = betweenMaps && !reduceMotion.matches
+    ? mapFlight.value ?? (accessSlide.value ?? mapSlide.value)?.flightView()
+    : null
+
+  mapTween?.kill()
+  slideAnimation?.revert()
+  mapFlight.value = start || null
+  active.value = index
+  await nextTick()
+  if (resume) {
+    accessSlide.value?.resumeAtEnd()
+    mapSlide.value?.resumeAtEnd()
+    safetySlide.value?.resumeAtEnd()
   }
 
-  mapTransition?.skipTransition()
-  if (!betweenMaps || sidewaysDeck.matches || reduceMotion.matches || !document.startViewTransition) {
-    await updateSlide()
-    if (betweenMaps && sidewaysDeck.matches && !reduceMotion.matches && stage.value) {
-      slideAnimation = gsap.context(() => {
-        gsap.from(stage.value, { opacity: 0.75, duration: 0.35, clearProps: 'opacity' })
-      }, stage.value)
-    } else {
-      animateSlide()
-    }
+  const end = start && (accessSlide.value ?? mapSlide.value)?.flightView(true)
+  if (!end) {
+    mapFlight.value = null
+    animateSlide()
     return
   }
 
-  switchingMap = true
-  document.documentElement.classList.add('map-crossfade')
-  const transition = document.startViewTransition(async () => {
-    try {
-      await updateSlide()
-    } finally {
-      switchingMap = false
-    }
+  mapTween = gsap.to(mapFlight.value.view, {
+    ...end.view,
+    duration: 0.85,
+    ease: 'power3.inOut',
+    onComplete: () => { mapFlight.value = null },
   })
-  mapTransition = transition
-  try {
-    await transition.finished
-  } finally {
-    if (mapTransition === transition) {
-      mapTransition = undefined
-      document.documentElement.classList.remove('map-crossfade')
-    }
-  }
 }
 
 function goTo(index, resume = false) {
-  if (switchingMap || index < 0 || index >= slides.length || index === active.value) return
+  if (index < 0 || index >= slides.length || index === active.value) return
   history.pushState(null, '', '#' + slides[index].id)
   changeSlide(index, resume)
 }
 
-async function syncSlide() {
-  if (switchingMap) await mapTransition?.updateCallbackDone
+function syncSlide() {
   changeSlide(Math.max(0, indexFromHash()))
 }
 
 function advance(direction) {
-  if (switchingMap) return
   if (accessSlide.value?.navigate(direction) || mapSlide.value?.navigate(direction) || safetySlide.value?.navigate(direction)) return
   goTo(active.value + direction, direction < 0)
 }
@@ -213,6 +196,7 @@ watch(stage, (element) => {
 
 onBeforeUnmount(() => {
   loadController?.abort()
+  mapTween?.kill()
   stageObserver?.disconnect()
   fitTouchDeck.removeEventListener('change', fitStage)
   slideAnimation?.revert()
@@ -260,6 +244,11 @@ onBeforeUnmount(() => {
     </header>
 
     <main class="stage-viewport" :aria-label="slides[active].label">
+      <svg v-if="mapFlight" class="map-flight" :width="mapFlight.width" :height="mapFlight.height"
+        :viewBox="[mapFlight.view.x, mapFlight.view.y, mapFlight.view.width, mapFlight.view.height].join(' ')"
+        preserveAspectRatio="none" aria-hidden="true">
+        <image :href="satelliteImage" v-bind="satelliteBounds" />
+      </svg>
       <div ref="stage" class="stage">
         <section v-if="active === 0" class="cover slide" aria-labelledby="cover-title">
           <div class="cover-copy">
@@ -277,8 +266,6 @@ onBeforeUnmount(() => {
                 <MapPin :size="20" aria-hidden="true" />
                 <div><strong>{{ project.airport }}</strong><span>{{ project.city }}</span></div>
               </div>
-              <a href="https://commons.wikimedia.org/wiki/File:Soekarno-Hatta_Airport_aerial_view.jpg"
-                target="_blank" rel="noopener noreferrer">Gunawan Kartapranata · CC BY-SA 4.0</a>
             </figcaption>
           </figure>
         </section>

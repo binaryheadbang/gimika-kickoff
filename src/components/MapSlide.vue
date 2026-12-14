@@ -5,7 +5,8 @@ import { gsap } from 'gsap'
 import MapCompass from './MapCompass.vue'
 import { culvertMethods } from '../culvertMethods'
 import { additionalMapWork, drainagePackage, locations, project } from '../deck'
-import { airportOverview, mobileAirportOverview, detailImages, locationPhotos } from '../mapImages'
+import { detailImages, locationPhotos } from '../mapImages'
+import { satelliteImage, workMapBounds, workSatelliteStyle } from '../satelliteMap'
 
 const photoPinPosition = 0.67
 const workAreas = locations.filter((point) => point.mapArea)
@@ -369,7 +370,25 @@ onBeforeUnmount(() => {
   for (const animation of groupAnimations.values()) animation.revert()
   groupAnimations.clear()
 })
-defineExpose({ reset, navigate, resumeAtEnd })
+
+function flightView() {
+  const frame = mapFrame.value
+  const canvas = mapCanvas.value
+  if (!frame?.clientWidth || !frame.clientHeight || !canvas?.clientWidth || !canvas.clientHeight) return null
+  const width = frame.clientWidth
+  const height = frame.clientHeight
+  const unitsX = workMapBounds.width / (canvas.clientWidth * camera.scale)
+  const unitsY = workMapBounds.height / (canvas.clientHeight * camera.scale)
+  const left = (width - canvas.clientWidth) / 2 + camera.x * canvas.clientWidth
+  const top = (height - canvas.clientHeight) / 2 + camera.y * canvas.clientHeight
+  return {
+    width,
+    height,
+    view: { x: workMapBounds.x - left * unitsX, y: workMapBounds.y - top * unitsY, width: width * unitsX, height: height * unitsY },
+  }
+}
+
+defineExpose({ reset, navigate, resumeAtEnd, flightView })
 </script>
 
 <template>
@@ -386,11 +405,8 @@ defineExpose({ reset, navigate, resumeAtEnd })
         <div ref="mapFrame" class="map-frame" :style="{ '--photo-pin-right': `${(1 - photoPinPosition) * 100}%` }">
           <div ref="mapCanvas" class="map-canvas" role="group" aria-label="Citra satelit Bandara Soekarno-Hatta">
             <div class="map-land" :style="cameraStyle">
-              <picture>
-                <source media="(pointer: coarse)" :srcset="mobileAirportOverview" />
-                <img class="map-base" :src="airportOverview" width="1792" height="1041" decoding="async" fetchpriority="high"
-                  alt="Tampak atas landasan pacu dan terminal Bandara Soekarno-Hatta" />
-              </picture>
+              <img class="map-base" :src="satelliteImage" :style="workSatelliteStyle"
+                alt="Tampak atas landasan pacu dan terminal Bandara Soekarno-Hatta" />
               <img v-if="detailPoint" :key="detailPoint.id" ref="detailImage" class="map-detail" :src="detailImages[detailPoint.id]"
                 :style="detailStyle" alt="" />
               <svg v-if="!selected || selected.mapArea" class="work-area-overlay" viewBox="0 0 1100 639"
