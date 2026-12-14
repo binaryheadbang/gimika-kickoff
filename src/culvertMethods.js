@@ -26,7 +26,7 @@ const culvertSteps = [
   {
     title: 'Bendungan',
     description: 'Alihkan aliran dengan metode half-half. Kerjakan satu sisi saluran sementara aliran tetap melewati sisi lainnya.',
-    figures: [{ src: culvertDiversion, caption: 'Ilustrasi pengalihan aliran half-half pada saluran dengan lebar atas sekitar 10 m' }],
+    figures: [{ src: culvertDiversion, caption: 'Ilustrasi pengalihan aliran half-half pada saluran sempit' }],
   },
   {
     title: 'Lean Concrete (Lantai Kerja)',
@@ -36,7 +36,7 @@ const culvertSteps = [
   {
     title: 'Pemasangan Precast Box Culvert 2 Pieces',
     description: 'Pasang bagian bawah box culvert pracetak terlebih dahulu, lalu pasang bagian atas di atasnya.',
-    figures: [{ src: culvertInstallation, caption: 'Ilustrasi konseptual box culvert selebar saluran, dengan bagian bawah terpasang dan bagian atas siap diturunkan' }],
+    figures: [{ src: culvertInstallation, caption: 'Ilustrasi dua bagian pracetak yang membentuk bukaan mendekati persegi, dengan bagian bawah terpasang dan bagian atas siap diturunkan' }],
   },
   {
     title: 'Wiremesh untuk Concrete Topping',

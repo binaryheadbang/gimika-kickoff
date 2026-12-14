@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
           <div class="cover-copy">
             <p class="eyebrow" data-enter><span class="eyebrow-line"></span> KICKOFF MEETING</p>
             <h1 id="cover-title" class="cover-title" data-enter>
-              {{ project.title }} <span>{{ project.area }}</span>
+              {{ project.name }}
             </h1>
             <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
           </div>

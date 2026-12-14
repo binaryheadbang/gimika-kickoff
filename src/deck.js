@@ -65,7 +65,7 @@ export const drainagePackage = {
           'Ilustrasi galian saluran menggunakan excavator dari tepi saluran',
         ),
         illustratedStep(drainageMethod.hauling, northHauling, 'Ilustrasi pemuatan material galian ke dump truck'),
-        { title: 'Perapian Alur', description: 'Rapikan alur saluran dengan galian dan timbunan 2.384,20 m³.', figures: [{ src: northGrading, caption: 'Ilustrasi perapian alur saluran' }] },
+        { title: 'Perapian Alur', description: 'Rapikan alur saluran dengan galian dan timbunan.', figures: [{ src: northGrading, caption: 'Ilustrasi perapian alur saluran' }] },
         {
           ...drainageMethod.inspection,
           figureSequence: true,
@@ -169,25 +169,17 @@ const normalisasiRails = [-1.35, 1.35].map((offset) => routePath(normalisasiPoin
 })))
 
 const taludNodes = [
-  [-6.105233068664442, 106.6822933271457],
-  [-6.10634618809806, 106.67768484260648],
-  [-6.108628075703966, 106.67747960645289],
-  [-6.1096298769466815, 106.67809531491362],
-].map((coordinate) => formatMapPoint(mapPoint(coordinate)))
+  [-6.109905171992459, 106.67811499330794],
+  [-6.11268291927195, 106.67922311115763],
+].map(mapPoint)
 const taludMap = {
-  x: .805,
-  y: .162,
+  x: (taludNodes[0][0] + taludNodes[1][0]) / (2 * 1100),
+  y: (taludNodes[0][1] + taludNodes[1][1]) / (2 * 639),
   scale: 5.4,
   centerPin: true,
   mapArea: {
     kind: 'talud',
-    // Control points trace the channel centerline visible in the satellite imagery.
-    path: [
-      `M ${taludNodes[0]} C 903.24 80.81 877.73 87.26 ${taludNodes[1]}`,
-      'C 859.38 93.17 852.21 98.45 850.60 105.5',
-      `C 849.20 113.20 854.81 115.18 ${taludNodes[2]}`,
-      `C 865.30 120.73 866.18 125.29 ${taludNodes[3]}`,
-    ].join(' '),
+    path: routePath(taludNodes),
   },
 }
 const taludRoute = {

@@ -1,11 +1,13 @@
-import { Flame, HardHat, HeartPulse, Hospital, Phone, PlaneLanding, Search } from 'lucide-vue-next'
+import { Flame, HardHat, HeartPulse, Hospital, Phone, PlaneLanding, Search, Shield } from 'lucide-vue-next'
 import fatalityNormalisasi from './assets/method/k3-example-fatality-normalisasi.webp'
 import fatalityBasin from './assets/method/k3-example-fatality-basin.webp'
 import fatalityCulvert from './assets/method/k3-example-fatality-culvert.webp'
 import ltiUditch from './assets/method/k3-example-lti-uditch.webp'
 import ltiTalud from './assets/method/k3-example-lti-talud.webp'
 import emergencyMap from './assets/k3-emergency-overview.webp'
-import bpbdPhoto from './assets/k3-emergency-bpbd.webp'
+import arffPhoto from './assets/k3-emergency-arff.webp'
+import policePhoto from './assets/k3-emergency-police.webp'
+import bbkkPhoto from './assets/k3-emergency-bbkk.webp'
 import ciputraPhoto from './assets/k3-emergency-ciputra.webp'
 import mayapadaPhoto from './assets/k3-emergency-mayapada.webp'
 import zeroLti from './assets/method/k3-zero-lti.webp'
@@ -129,8 +131,32 @@ export const safetyTopics = [
     title: 'Kontak', accent: 'Darurat', layout: 'contacts', map: emergencyMap,
     items: [
       { title: 'Tangerang Siaga', detail: 'Layanan darurat Kota Tangerang', number: '112', dial: '112', icon: Phone, tone: 'blue' },
-      { title: 'BPBD & Damkar Kota Tangerang', detail: 'Kebakaran dan penyelamatan', number: '(021) 5582 144', dial: '+62215582144', icon: Flame, tone: 'red', position: [-6.1690476, 106.6343499], address: 'Jl. Raya Daan Mogot No. 67, Sukarasa',
-        photo: { src: bpbdPhoto, alt: 'Kegiatan di Markas Komando BPBD Kota Tangerang', source: 'https://bpbd.tangerangkota.go.id/berita/bpbd-kota-tangerang-gencarkan-edukasi-kesiapsiagaan-bencana-sejak-dini' },
+      {
+        title: 'ARFF / PKP-PK Soekarno-Hatta', detail: 'Pemadam dan penyelamatan bandara',
+        number: '(021) 550 5362', dial: '+62215505362', extension: '911', icon: Flame, tone: 'red',
+        position: [-6.1272063, 106.644429], address: 'Main Fire Station, Gedung 750 ARFF, Pajang, Benda',
+        photo: {
+          src: arffPhoto, alt: 'Petugas ARFF dan BBKK di depan Main Fire Station Soekarno-Hatta',
+          source: 'https://bbkksoetta.com/index.php/newsdetail/019fb239-0d2c-7341-a8d8-854e3a4a03a2',
+        },
+      },
+      {
+        title: 'Polresta Bandara Soekarno-Hatta', detail: 'Sentra Pelayanan Kepolisian Terpadu · 24 jam',
+        number: '(021) 550 7393', dial: '+62215507393', hotline: '110', icon: Shield, tone: 'blue',
+        position: [-6.1244643, 106.6583519], address: 'Gedung 641, Jl. C3–C4, Bandara Soekarno-Hatta',
+        photo: {
+          src: policePhoto, alt: 'Tampak depan gedung Polresta Bandara Soekarno-Hatta',
+          source: 'https://polrestabandarasoetta.com/profil/',
+        },
+      },
+      {
+        title: 'Balai Besar Karkes Soekarno Hatta', detail: 'IGD · Bandara Soekarno-Hatta',
+        number: '(021) 550 6968', dial: '+62215506968', icon: Hospital, tone: 'green',
+        position: [-6.127294161783536, 106.6528413142887], address: 'Jl. P1, Pajang, Benda, Kota Tangerang',
+        photo: {
+          src: bbkkPhoto, alt: 'Tampak depan gedung BBKK Soekarno Hatta',
+          source: 'https://bbkksoetta.com/profildetail/a8b3d1c4-76a0-40e8-8342-31fe74e68f8e',
+        },
       },
       { title: 'Ciputra Hospital CitraGarden City', detail: 'IGD · Kalideres', number: '(021) 2255 7777', dial: '+622122557777', icon: Hospital, tone: 'green', position: [-6.123522233, 106.7047301], address: 'Jl. Boulevard Blok G 01 No. 01, Kalideres',
         photo: { src: ciputraPhoto, alt: 'Tampak luar Ciputra Hospital CitraGarden City', source: 'https://www.ciputradevelopment.com/wp-content/uploads/2018/04/CTRA_Annual-Report-2017_released.pdf#page=87' },

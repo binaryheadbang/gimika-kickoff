@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import MapCompass from './MapCompass.vue'
 import { culvertMethods } from '../culvertMethods'
-import { additionalMapWork, drainagePackage, locations, project } from '../deck'
+import { additionalMapWork, locations, project } from '../deck'
 import { detailImages, locationPhotos } from '../mapImages'
 import { satelliteImage, workMapBounds, workSatelliteStyle } from '../satelliteMap'
 
@@ -20,8 +20,8 @@ const overviewCamera = uDitchCamera(overviewScale)
 const subWork = locations.filter((point) => point.workItem)
 const walkthrough = [
   { id: 'normalisasi-utara' },
-  { id: 'runway-3' },
   { id: 'normalisasi-utara', method: true },
+  { id: 'runway-3' },
   { id: 'runway-3', method: true },
   { overview: true },
   { id: 'culvert-a' },
@@ -37,13 +37,6 @@ const walkthrough = [
   { id: 'talud-route', method: true },
 ]
 const detailScale = 3.15
-const volumeFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const weightFormat = new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const drainageTotals = Object.values(drainagePackage.items).reduce(
-  (total, item) => ({ volume: total.volume + item.volume, weight: total.weight + item.weight }),
-  { volume: 0, weight: 0 },
-)
-
 const selected = shallowRef(null)
 const overviewCheckpoint = ref(null)
 const activeWorkGroup = ref(null)
@@ -58,10 +51,7 @@ const workMenu = ref(null)
 const methodIndex = ref(0)
 const methodFigureIndex = ref(0)
 const structureMethod = computed(() => selected.value?.structureMethod ?? culvertMethods[selected.value?.id])
-const quantitiesAlwaysVisible = computed(() => selected.value?.id === 'talud-route')
-const showQuantityTable = computed(() => quantitiesAlwaysVisible.value || selected.value?.id.startsWith('culvert-'))
 const methodSteps = computed(() => selected.value?.workItem?.method ?? structureMethod.value?.steps ?? [])
-const quantityFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 const currentStep = computed(() => methodSteps.value[methodIndex.value])
 const visibleMethodFigures = computed(() => currentStep.value?.figureSequence
   ? [currentStep.value.figures[methodFigureIndex.value]]
@@ -183,7 +173,7 @@ function animateWorkGroup(event) {
   groupAnimations.delete(group)
   if (!group.open || reduceMotion.matches) return
 
-  const items = group.querySelectorAll('.drainage-totals > div, .sub-work-list > *, .map-work-tasks li')
+  const items = group.querySelectorAll('.sub-work-list > *, .map-work-tasks li')
   const animation = gsap.from(items, {
     opacity: 0,
     x: -8,
@@ -500,37 +490,6 @@ defineExpose({ reset, navigate, resumeAtEnd, flightView })
             <h2 tabindex="-1">{{ selected.name }}</h2>
             <p v-if="selected.workItem || selected.description" class="location-description">{{ selected.workItem?.description ?? selected.description }}</p>
           </div>
-          <div v-if="selected.workItem" class="location-facts">
-            <dl class="location-metrics">
-              <div>
-                <dt>Volume kontrak (m³)</dt><dd>{{ volumeFormat.format(selected.workItem.volume) }}</dd>
-              </div>
-              <div>
-                <dt>Bobot kontrak</dt><dd>{{ weightFormat.format(selected.workItem.weight) }}</dd>
-              </div>
-            </dl>
-          </div>
-          <component v-if="structureMethod?.quantities.length" :is="quantitiesAlwaysVisible ? 'div' : 'details'"
-            class="work-method work-quantities">
-            <summary v-if="!quantitiesAlwaysVisible" id="work-quantity-heading">Rincian Volume Pekerjaan</summary>
-            <table v-if="showQuantityTable" class="work-quantity-table"
-              :aria-labelledby="quantitiesAlwaysVisible ? undefined : 'work-quantity-heading'">
-              <caption v-if="quantitiesAlwaysVisible">Rincian Volume Pekerjaan</caption>
-              <thead><tr><th scope="col">Uraian</th><th scope="col">Volume</th></tr></thead>
-              <tbody>
-                <tr v-for="quantity in structureMethod.quantities" :key="quantity.label">
-                  <th scope="row">{{ quantity.label }}</th>
-                  <td>{{ quantityFormat.format(quantity.value) }} {{ quantity.unit }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <dl v-else>
-              <div v-for="quantity in structureMethod.quantities" :key="quantity.label">
-                <dt>{{ quantity.label }}</dt>
-                <dd>{{ quantityFormat.format(quantity.value) }} {{ quantity.unit }}</dd>
-              </div>
-            </dl>
-          </component>
           <div v-if="methodSteps.length" class="work-method">
             <button type="button" @click="openMethod()">
               Metode Pelaksanaan <ArrowUpRight :size="16" aria-hidden="true" />
@@ -541,14 +500,6 @@ defineExpose({ reset, navigate, resumeAtEnd, flightView })
           <h2 class="work-menu-title">Pekerjaan Utama</h2>
           <details class="map-work-group" open @toggle="animateWorkGroup">
             <summary><span class="map-work-code">1.</span> <span>Normalisasi dan Stelling Basin</span></summary>
-            <dl class="location-metrics drainage-totals">
-              <div>
-                <dt>Total volume (m³)</dt><dd>{{ volumeFormat.format(drainageTotals.volume) }}</dd>
-              </div>
-              <div>
-                <dt>Total bobot kontrak</dt><dd>{{ weightFormat.format(drainageTotals.weight) }}</dd>
-              </div>
-            </dl>
             <nav aria-labelledby="map-sub-work" class="overview-list sub-work-list">
               <h3 id="map-sub-work" class="facts-heading">Subpekerjaan</h3>
               <button v-for="point in subWork" :key="point.id" ref="locationButtons" :data-location="point.id"

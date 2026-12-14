@@ -69,7 +69,7 @@ defineExpose({ navigate, resumeAtEnd })
       <svg :viewBox="viewBox" role="group" aria-label="Peta lokasi kontak darurat">
         <image :href="image" :width="mapWidth" :height="mapHeight" />
         <g v-if="!selected" :transform="`translate(${airport.x} ${airport.y})`" class="safety-contact-airport">
-          <text text-anchor="middle">Bandara Soekarno–Hatta</text>
+          <text text-anchor="middle" y="-48">Bandara Soekarno–Hatta</text>
         </g>
         <g v-for="location in locations" :key="location.title" class="safety-contact-pin"
           :class="['safety-contact-pin-' + location.tone, { 'is-selected': selected === location }]"
@@ -113,6 +113,10 @@ defineExpose({ navigate, resumeAtEnd })
             <strong>{{ contact.title }}</strong>
             <span>{{ selected === contact ? contact.address : contact.detail }}</span>
             <a class="safety-contact-number" :href="'tel:' + contact.dial">{{ contact.number }}</a>
+            <a v-if="contact.hotline" class="safety-contact-directions" :href="'tel:' + contact.hotline">
+              Hotline {{ contact.hotline }}
+            </a>
+            <span v-if="contact.extension">Ekstensi internal bandara {{ contact.extension }}</span>
             <a v-if="selected === contact" class="safety-contact-directions"
               :href="'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(contact.title + ', ' + contact.address)"
               target="_blank" rel="noopener noreferrer">Petunjuk arah <ArrowUpRight :size="13" aria-hidden="true" /></a>
