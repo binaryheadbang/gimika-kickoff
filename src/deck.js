@@ -3,9 +3,11 @@ import northExcavation from './assets/method/normalisasi-sequence-excavation.web
 import northHauling from './assets/method/normalisasi-sequence-hauling.webp'
 import northGrading from './assets/method/normalisasi-sequence-grading.webp'
 import northSurvey from './assets/method/normalisasi-sequence-survey.webp'
+import northFinished from './assets/method/normalisasi-sequence-finished.webp'
 import basinExcavation from './assets/method/basin-sequence-excavation.webp'
 import basinHauling from './assets/method/basin-sequence-hauling.webp'
 import basinSurvey from './assets/method/basin-sequence-survey.webp'
+import basinFinished from './assets/method/basin-sequence-finished.webp'
 
 export const slides = [
   { id: 'opening', label: 'Pembukaan' },
@@ -63,7 +65,14 @@ export const drainagePackage = {
         ),
         illustratedStep(drainageMethod.hauling, northHauling, 'Ilustrasi pemuatan material galian ke dump truck'),
         { title: 'Perapian Alur', description: 'Rapikan alur saluran dengan galian dan timbunan 2.384,20 m³.', figures: [{ src: northGrading, caption: 'Ilustrasi perapian alur saluran' }] },
-        illustratedStep(drainageMethod.inspection, northSurvey, 'Ilustrasi pemeriksaan elevasi dasar saluran'),
+        {
+          ...drainageMethod.inspection,
+          figureSequence: true,
+          figures: [
+            { src: northSurvey, caption: 'Pemeriksaan elevasi dasar saluran.' },
+            { src: northFinished, caption: 'Alur dan tepi saluran selesai dirapikan. Air mengalir melalui saluran.' },
+          ],
+        },
       ],
     },
     basin: {
@@ -78,7 +87,14 @@ export const drainagePackage = {
           'Ilustrasi pengerukan sedimen dari tepi Stelling Basin',
         ),
         illustratedStep(drainageMethod.hauling, basinHauling, 'Ilustrasi pemuatan sedimen Stelling Basin ke dump truck'),
-        illustratedStep(drainageMethod.inspection, basinSurvey, 'Ilustrasi pemeriksaan elevasi dasar Stelling Basin'),
+        {
+          ...drainageMethod.inspection,
+          figureSequence: true,
+          figures: [
+            { src: basinSurvey, caption: 'Pemeriksaan elevasi dasar Stelling Basin.' },
+            { src: basinFinished, caption: 'Stelling Basin setelah pengerukan, dengan air tetap berada di kolam.' },
+          ],
+        },
       ],
     },
   },
@@ -199,7 +215,7 @@ export const locations = [
     region: 'Sisi utara',
     x: 0.60026363636364,
     y: 0.14676056338028,
-    scale: 1.75,
+    scale: 1.225,
     centerPin: true,
     showPin: false,
     mapArea: {

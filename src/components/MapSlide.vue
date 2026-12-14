@@ -55,21 +55,33 @@ const showLocationPhoto = ref(false)
 const selectedPhoto = computed(() => locationPhotos[selected.value?.id])
 const workMenu = ref(null)
 const methodIndex = ref(0)
+const methodFigureIndex = ref(0)
 const structureMethod = computed(() => selected.value?.structureMethod ?? culvertMethods[selected.value?.id])
 const quantitiesAlwaysVisible = computed(() => selected.value?.id === 'talud-route')
 const showQuantityTable = computed(() => quantitiesAlwaysVisible.value || selected.value?.id.startsWith('culvert-'))
 const methodSteps = computed(() => selected.value?.workItem?.method ?? structureMethod.value?.steps ?? [])
 const quantityFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 const currentStep = computed(() => methodSteps.value[methodIndex.value])
+const visibleMethodFigures = computed(() => currentStep.value?.figureSequence
+  ? [currentStep.value.figures[methodFigureIndex.value]]
+  : currentStep.value?.figures)
 const methodLocationLabel = computed(() =>
   selected.value?.id.startsWith('culvert-') ? 'Box Culvert A–D' : selected.value?.name,
 )
 
 function stepMethod(direction) {
   if (!showMethod.value) return false
+  if (currentStep.value?.figureSequence) {
+    const nextFigure = methodFigureIndex.value + direction
+    if (nextFigure >= 0 && nextFigure < currentStep.value.figures.length) {
+      methodFigureIndex.value = nextFigure
+      return true
+    }
+  }
   const next = methodIndex.value + direction
   if (next < 0 || next >= methodSteps.value.length) return false
   methodIndex.value = next
+  methodFigureIndex.value = direction < 0 && currentStep.value.figureSequence ? currentStep.value.figures.length - 1 : 0
   return true
 }
 async function openMethod(point = selected.value, { fromEnd = false, focusHeading = true } = {}) {
@@ -82,6 +94,7 @@ async function openMethod(point = selected.value, { fromEnd = false, focusHeadin
     returnFocusTo = null
   }
   methodIndex.value = fromEnd ? methodSteps.value.length - 1 : structureMethod.value?.start ?? 0
+  methodFigureIndex.value = fromEnd && currentStep.value?.figureSequence ? currentStep.value.figures.length - 1 : 0
   showMethod.value = true
   await nextTick()
   if (focusHeading) methodTitle.value?.focus()
@@ -183,7 +196,7 @@ function animateWorkGroup(event) {
 }
 
 
-watch([showMethod, methodIndex, selected], ([open, index], [wasOpen, previousIndex]) => {
+watch([showMethod, methodIndex, selected, methodFigureIndex], ([open, index, point, figureIndex], [wasOpen, previousIndex, previousPoint, previousFigure]) => {
   methodAnimation?.revert()
   if (reduceMotion.matches) return
 
@@ -191,8 +204,16 @@ watch([showMethod, methodIndex, selected], ([open, index], [wasOpen, previousInd
 
   const sequence = methodSequence.value
   if (!sequence) return
-  const direction = index < previousIndex ? -1 : 1
+  const switchingFigure = wasOpen && point === previousPoint && index === previousIndex && figureIndex !== previousFigure
+  const direction = (switchingFigure ? figureIndex < previousFigure : index < previousIndex) ? -1 : 1
   methodAnimation = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+  if (switchingFigure) {
+    methodAnimation.from(sequence.querySelector('.sequence-visual'), {
+      opacity: 0, x: direction * 24, duration: 0.35, clearProps: 'opacity,transform',
+    })
+    return
+  }
 
   if (!wasOpen) {
     methodAnimation.from(sequence, {
@@ -422,8 +443,8 @@ defineExpose({ reset, navigate, resumeAtEnd })
       </div>
 
       <section v-if="showMethod && currentStep" id="work-sequence" ref="methodSequence" class="work-sequence" aria-labelledby="method-sequence-title">
-        <div v-if="currentStep.figures" :key="currentStep.title" class="sequence-visual sequence-figures">
-          <figure v-for="figure in currentStep.figures" :key="figure.src">
+        <div v-if="visibleMethodFigures" :key="`${currentStep.title}-${methodFigureIndex}`" class="sequence-visual sequence-figures">
+          <figure v-for="figure in visibleMethodFigures" :key="figure.src">
             <div class="sequence-picture"><img :src="figure.src" :alt="figure.caption" /></div>
             <figcaption>{{ figure.caption }}</figcaption>
           </figure>
@@ -439,6 +460,9 @@ defineExpose({ reset, navigate, resumeAtEnd })
             <p class="sequence-counter">Langkah {{ methodIndex + 1 }} dari {{ methodSteps.length }}</p>
             <h2 id="method-sequence-title" ref="methodTitle" tabindex="-1">{{ currentStep.title }}</h2>
             <p class="sequence-description">{{ currentStep.description }}</p>
+            <p v-if="currentStep.figureSequence" class="sequence-counter sequence-figure-count">
+              Gambar {{ methodFigureIndex + 1 }} dari {{ currentStep.figures.length }}
+            </p>
           </div>
         </div>
       </section>

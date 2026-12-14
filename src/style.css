@@ -298,6 +298,7 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .sequence-picture { position: relative; min-height: clamp(190px, 42vh, 420px); background: #e4effa; border-radius: 8px; overflow: hidden; }
 .sequence-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .sequence-figures figcaption { padding-top: 5px; color: var(--muted); font-size: 12px; }
+.sequence-figure-count { margin-top: 10px; }
 .stage:has(:is(.work-sequence, .safety-detail-page, .organization-slide)) { align-items: stretch; }
 .stage:has(.safety-detail-page) { padding-block: clamp(12px, 2.8vh, 34px); }
 .map-slide:has(.work-sequence) { grid-template-rows: auto minmax(0, 1fr); }

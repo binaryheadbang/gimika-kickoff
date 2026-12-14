@@ -1,11 +1,13 @@
 import uDitchExcavation from './assets/method/u-ditch-sequence-excavation-demolition.webp'
 import uDitchBedding from './assets/method/u-ditch-sequence-bedding.webp'
 import uDitchInstallation from './assets/method/u-ditch-sequence-installation.webp'
+import uDitchFinished from './assets/method/u-ditch-sequence-finished.webp'
 import culvertDiversion from './assets/method/culvert-sequence-diversion.webp'
 import culvertDemolition from './assets/method/culvert-sequence-demolition.webp'
 import culvertBedding from './assets/method/culvert-sequence-bedding.webp'
 import culvertWiremesh from './assets/method/culvert-sequence-wiremesh.webp'
 import culvertBackfill from './assets/method/culvert-sequence-backfill.webp'
+import culvertFinished from './assets/method/culvert-sequence-finished.webp'
 import culvertInstallation from './assets/method/culvert-sequence-two-piece.webp'
 import culvertPour from './assets/method/culvert-sequence-pour.webp'
 import culvertApproachRebar from './assets/method/culvert-sequence-approach-rebar.webp'
@@ -79,7 +81,11 @@ const culvertSteps = [
   {
     title: 'Pekerjaan Penimbunan Kembali',
     description: 'Timbun kembali celah di sekitar box culvert dengan tanah.',
-    figures: [{ src: culvertBackfill, caption: 'Ilustrasi excavator mengisi celah di sisi box culvert dengan tanah timbunan' }],
+    figureSequence: true,
+    figures: [
+      { src: culvertBackfill, caption: 'Excavator mengisi celah di sisi box culvert dengan tanah timbunan.' },
+      { src: culvertFinished, caption: 'Timbunan selesai dan akses di atas box culvert rata. Air mengalir melalui bukaan di antara wing wall.' },
+    ],
   },
 ]
 
@@ -130,7 +136,11 @@ culvertMethods['u-ditch'] = {
     {
       title: 'Pengadaan dan Pemasangan U-Ditch',
       description: 'Siapkan U-Ditch pracetak ukuran 1.000 × 1.000 × 1.200 mm. Pasang segmen di atas lantai kerja menggunakan crane kecil, lalu sambungkan segmen dengan mortar.',
-      figures: [{ src: uDitchInstallation, caption: 'Penampang 1 m pada U-Ditch eksisting (kiri) dan U-Ditch baru (kanan), berdampingan langsung' }],
+      figureSequence: true,
+      figures: [
+        { src: uDitchInstallation, caption: 'Pemasangan U-Ditch baru di kanan U-Ditch eksisting. Kedua saluran berpenampang 1 m.' },
+        { src: uDitchFinished, caption: 'U-Ditch baru terpasang sejajar dan berdampingan dengan saluran eksisting.' },
+      ],
     },
   ],
 }

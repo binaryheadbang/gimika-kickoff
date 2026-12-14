@@ -6,6 +6,7 @@ import bottomBeam from './assets/method/talud-sequence-bottom-beam.webp'
 import columnRebar from './assets/method/talud-sequence-column-rebar.webp'
 import column from './assets/method/talud-sequence-column.webp'
 import masonry from './assets/method/talud-sequence-masonry.webp'
+import masonryFinished from './assets/method/talud-sequence-masonry-finished.webp'
 
 const quantity = (label, value, unit) => ({ label, value, unit })
 
@@ -48,7 +49,11 @@ const steps = [
   {
     title: 'Pasangan Batu Kali',
     description: 'Pasang batu kali setebal 40 cm di bidang talud di antara kolom pembagi sesuai gambar kerja.',
-    src: masonry,
+    figureSequence: true,
+    figures: [
+      { src: masonry, caption: 'Pemasangan batu kali di antara kolom pembagi dengan bendungan sementara.' },
+      { src: masonryFinished, caption: 'Talud selesai. Aliran kembali memenuhi saluran setelah bendungan sementara dibongkar.' },
+    ],
   },
 ]
 
@@ -62,9 +67,8 @@ export const taludMethod = {
     quantity('Tulangan kolom pembagi', 7990.21, 'kg'),
     quantity('Pasangan batu kali', 867, 'm³'),
   ],
-  steps: steps.map(({ title, description, src }) => ({
-    title,
-    description,
-    figures: [{ src, caption: 'Ilustrasi konseptual · ' + title }],
+  steps: steps.map(({ src, figures, ...step }) => ({
+    ...step,
+    figures: figures ?? [{ src, caption: 'Ilustrasi konseptual · ' + step.title }],
   })),
 }
