@@ -1,6 +1,6 @@
-# Gimika · Kickoff Meeting
+# Rapat Koordinasi
 
-Presentasi kickoff untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Tujuh slide mencakup pembukaan, profil perusahaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, peta interaktif bandara, manajemen K3, dan penutup.
+Presentasi rapat koordinasi untuk proyek perkuatan dinding talud saluran induk Bandara Soekarno-Hatta. Tujuh slide mencakup pembukaan, profil perusahaan, detail kontrak dan lingkup pekerjaan, jadwal pelaksanaan, peta interaktif bandara, manajemen K3, dan penutup.
 
 ## Menjalankan presentasi
 
@@ -11,7 +11,7 @@ npm run dev
 
 Gunakan tombol **Berikutnya** atau panah kanan pada papan ketik untuk mengikuti urutan slide, lokasi, dan metode pelaksanaan. Gunakan navigasi untuk membuka slide secara langsung. Gunakan **Layar penuh** untuk presentasi. Pada peta, klik area utara yang diarsir atau tombol **Normalisasi Saluran Utara** untuk membuka detail item B.1. Klik area basin yang diarsir atau pilih **Stelling Basin Runway 3** untuk detail item B.2. Jalur normalisasi dan tepi basin ditampilkan saat dipilih sebagai perkiraan berbasis citra. Gunakan tombol kembali atau Escape untuk membuka kembali tampilan peta keseluruhan.
 
-Jalankan `npm run build` untuk membuat versi statis dan `npm run preview` untuk melihat hasilnya.
+Jalankan `npm run build` untuk membuat versi statis dan `npm run preview` untuk melihat hasilnya. Build juga membuat `dist/gimika-kickoff.pdf`, yang digunakan tombol **Unduh PDF**. Siapkan Chromium pada mesin build dengan `npx playwright install --with-deps chromium` jika Chromium sistem belum tersedia. Untuk lokasi Chromium khusus, setel `PDF_CHROMIUM_PATH`.
 
 Untuk VPS, sajikan direktori `dist/` sebagai situs statis. Gunakan `Cache-Control: public, max-age=31536000, immutable` untuk berkas bernama hash di `assets/` dan `Cache-Control: no-cache` untuk `index.html`. Saat dibuka, presentasi memuat gambar, peta, dan font sebelum menampilkan slide. Kunjungan pertama mengunduh seluruh aset presentasi.
 

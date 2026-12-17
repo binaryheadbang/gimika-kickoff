@@ -10,6 +10,7 @@ import culvertDStreet from './assets/cgk-culvert-d-street.webp'
 import normalisasiDetail from './assets/cgk-normalisasi-hd.webp'
 import taludDetail from './assets/cgk-talud.webp'
 import uDitchDetail from './assets/cgk-u-ditch.webp'
+import uDitchSite from './assets/cgk-u-ditch-site.webp'
 
 export const detailImages = {
   'culvert-a': culvertADetail,
@@ -26,4 +27,5 @@ export const locationPhotos = {
   'culvert-b': culvertBStreet,
   'culvert-c': culvertCStreet,
   'culvert-d': culvertDStreet,
+  'u-ditch': uDitchSite,
 }

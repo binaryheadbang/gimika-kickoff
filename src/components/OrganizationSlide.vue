@@ -5,7 +5,7 @@ const roles = [
   { title: 'Admin', name: 'Iwan Adhi Wibowo', column: 4, row: 2 },
   { title: 'Site Engineer', name: 'Mario Paul B.P', column: 2, row: 3 },
   { title: 'K3 Umum', name: 'Devi Sri Nur Anggraeni', column: 4, row: 3 },
-  { title: 'Quantity Surveyor', name: 'Dini', column: 1, row: 4 },
+  { title: 'Quantity Surveyor', name: 'Dini Nur Erdiyani', column: 1, row: 4 },
   { title: 'Quality Assurance', name: 'Audi Amhar Azhari', column: 3, row: 4 },
   { title: 'Mandor Saluran', column: 1, row: 5 },
   { title: 'Mandor Culvert & Talud', column: 3, row: 5 },

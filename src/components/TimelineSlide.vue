@@ -52,7 +52,7 @@ onBeforeUnmount(() => animation?.revert())
       <table ref="table" class="schedule-table" aria-label="Jadwal pelaksanaan per paket">
         <thead>
           <tr>
-            <th rowspan="2" scope="col">Paket pekerjaan</th>
+            <th rowspan="2" scope="col">Uraian Pekerjaan</th>
             <th colspan="2">2026</th>
             <th colspan="10">2027</th>
           </tr>

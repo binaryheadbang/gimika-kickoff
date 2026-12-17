@@ -1,21 +1,18 @@
 import { overviewBounds } from './satelliteMap'
 import { taludMethod } from './taludMethods'
 import northExcavation from './assets/method/normalisasi-sequence-excavation.webp'
-import northHauling from './assets/method/normalisasi-sequence-hauling.webp'
 import northGrading from './assets/method/normalisasi-sequence-grading.webp'
-import northSurvey from './assets/method/normalisasi-sequence-survey.webp'
-import northFinished from './assets/method/normalisasi-sequence-finished.webp'
+import northSurvey from './assets/method/total-station-survey.webp'
+import basinSurvey from './assets/method/basin-total-station-survey.webp'
 import basinExcavation from './assets/method/basin-sequence-excavation.webp'
-import basinHauling from './assets/method/basin-sequence-hauling.webp'
-import basinSurvey from './assets/method/basin-sequence-survey.webp'
-import basinFinished from './assets/method/basin-sequence-finished.webp'
+import basinSpreading from './assets/method/basin-sequence-spreading.webp'
 
 export const slides = [
   { id: 'opening', label: 'Pembukaan' },
   { id: 'organization', label: 'Struktur Organisasi' },
   { id: 'project', label: 'Detail Proyek' },
   { id: 'timeline', label: 'Jadwal' },
-  { id: 'access', label: 'Akses Masuk Pekerjaan' },
+  { id: 'permits', label: 'Izin Kerja' },
   { id: 'map', label: 'Layout Pekerjaan' },
   { id: 'k3', label: 'K3' },
   { id: 'thanks', label: 'Terima Kasih' },
@@ -44,11 +41,27 @@ export const workScope = [
 ]
 
 const drainageMethod = {
-  hauling: { title: 'Pengangkutan Material', description: 'Muat material ke dump truck dan angkut ke lokasi pembuangan resmi.' },
-  inspection: { title: 'Pemeriksaan Elevasi', description: 'Periksa elevasi dasar saluran (invert) terhadap elevasi rencana menggunakan waterpass.' },
+  inspection: { title: 'Pemeriksaan Elevasi Akhir', description: 'Periksa elevasi dasar saluran (invert) terhadap elevasi rencana menggunakan total station.' },
 }
 
 const illustratedStep = (step, src, caption) => ({ ...step, figures: [{ src, caption }] })
+
+export const surveyMethod = {
+  id: 'topographic-survey',
+  name: 'Survei Topografi',
+  structureMethod: {
+    steps: [
+      illustratedStep(
+        {
+          title: 'Survei Topografi Awal',
+          description: 'Survei 25.000 m² dengan Total Station dan GPS geodetik yang telah dikalibrasi. Tetapkan benchmark (BM) dan pasang patok STA setiap 25 m. Bandingkan penampang eksisting dengan rencana sebagai dasar MC-0.',
+        },
+        northSurvey,
+        'Pengukuran kondisi awal saluran dengan Total Station.',
+      ),
+    ],
+  },
+}
 
 export const drainagePackage = {
   name: 'Normalisasi Saluran',
@@ -60,18 +73,15 @@ export const drainagePackage = {
       weight: 0.3191,
       method: [
         illustratedStep(
-          { title: 'Galian Mekanis', description: 'Gali dari darat per lapisan 50 cm menggunakan Excavator Long Arm.' },
+          { title: 'Galian Mekanis', description: 'Gunakan excavator lengan panjang dari atas tongkang di dalam saluran. Lakukan galian bertahap per lapisan 50 cm.' },
           northExcavation,
-          'Ilustrasi galian saluran menggunakan excavator dari tepi saluran',
+          'Excavator bekerja dari atas tongkang di dalam saluran.',
         ),
-        illustratedStep(drainageMethod.hauling, northHauling, 'Ilustrasi pemuatan material galian ke dump truck'),
-        { title: 'Perapian Alur', description: 'Rapikan alur saluran dengan galian dan timbunan.', figures: [{ src: northGrading, caption: 'Ilustrasi perapian alur saluran' }] },
+        { title: 'Perapian Alur', description: 'Gunakan excavator dari atas tongkang untuk mengangkat sisa endapan dan merapikan dasar serta tepi alur saluran.', figures: [{ src: northGrading, caption: 'Bucket excavator mengangkat sisa endapan di tepi alur saluran.' }] },
         {
           ...drainageMethod.inspection,
-          figureSequence: true,
           figures: [
             { src: northSurvey, caption: 'Pemeriksaan elevasi dasar saluran.' },
-            { src: northFinished, caption: 'Alur dan tepi saluran selesai dirapikan. Air mengalir melalui saluran.' },
           ],
         },
       ],
@@ -83,17 +93,19 @@ export const drainagePackage = {
       weight: 0.2313,
       method: [
         illustratedStep(
-          { title: 'Pengerukan Sedimen', description: 'Keruk sedimen Stelling Basin dari darat secara bertahap per lapisan 50 cm menggunakan Excavator Long Arm.' },
+          { title: 'Pengerukan Sedimen', description: 'Gunakan excavator lengan panjang dari atas tongkang di dalam Stelling Basin. Keruk sedimen bertahap per lapisan 50 cm.' },
           basinExcavation,
-          'Ilustrasi pengerukan sedimen dari tepi Stelling Basin',
+          'Excavator mengeruk sedimen dari atas tongkang di dalam Stelling Basin.',
         ),
-        illustratedStep(drainageMethod.hauling, basinHauling, 'Ilustrasi pemuatan sedimen Stelling Basin ke dump truck'),
+        illustratedStep(
+          { title: 'Penghamparan Material Pengerukan', description: 'Tempatkan material hasil pengerukan di area sekitar Stelling Basin, lalu hamparkan secara merata di area yang telah ditentukan.' },
+          basinSpreading,
+          'Excavator dari atas tongkang menempatkan sedimen untuk dihamparkan di sekitar Stelling Basin.',
+        ),
         {
           ...drainageMethod.inspection,
-          figureSequence: true,
           figures: [
             { src: basinSurvey, caption: 'Pemeriksaan elevasi dasar Stelling Basin.' },
-            { src: basinFinished, caption: 'Stelling Basin setelah pengerukan, dengan air tetap berada di kolam.' },
           ],
         },
       ],
@@ -156,6 +168,7 @@ const formatMapPoint = (point) => point.map((value) => value.toFixed(2)).join(' 
 const routePath = (points) => 'M ' + points.map(formatMapPoint).join(' L ')
 const normalisasiPoints = normalisasiCoordinates.map(mapPoint)
 const normalisasiPath = routePath(normalisasiPoints)
+const normalisasiLabel = normalisasiPoints[3].map((value, axis) => (value + normalisasiPoints[4][axis]) / 2)
 const segmentNormals = normalisasiPoints.slice(1).map(([x, y], index) => {
   const [prevX, prevY] = normalisasiPoints[index]
   const length = Math.hypot(x - prevX, y - prevY)
@@ -203,7 +216,7 @@ export const locations = [
   taludRoute,
   {
     id: 'normalisasi-utara',
-    name: 'Normalisasi Saluran Utara',
+    name: 'Normalisasi Saluran',
     region: 'Sisi utara',
     x: 0.60026363636364,
     y: 0.14676056338028,
@@ -215,6 +228,7 @@ export const locations = [
       kind: 'route',
       path: normalisasiPath,
       rails: normalisasiRails,
+      label: { text: 'Normalisasi Saluran', x: normalisasiLabel[0], y: normalisasiLabel[1], width: 276, offsetY: -31 },
     },
     workItem: drainagePackage.items.north,
   },
@@ -230,6 +244,7 @@ export const locations = [
     mapArea: {
       kind: 'basin',
       path: 'M 820.50 45.53 L 867.29 27.03 L 873.23 40.99 L 825.04 59.50 Z',
+      label: { text: 'Stelling Basin', width: 214, offsetY: 83 },
     },
     workItem: drainagePackage.items.basin,
   },

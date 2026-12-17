@@ -86,7 +86,7 @@ defineExpose({ navigate, resumeAtEnd })
           <figure v-for="art in item.illustrations ?? [item.illustration]" :key="art.still">
             <img :src="art.still" :alt="art.alt" />
             <div class="safety-risk-level" :class="{
-              'safety-risk-high': item.risk === 'Tinggi',
+              'safety-risk-high': item.risk === 'Tinggi' || item.risk === 'Tinggi–Sangat Tinggi',
               'safety-risk-extreme': item.risk === 'Ekstrim',
             }">
               <span>Risiko</span>

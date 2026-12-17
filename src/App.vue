@@ -1,17 +1,17 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, CalendarDays, Expand, FileText, ListChecks, MapPin, Minimize } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, CalendarDays, Download, Expand, FileText, ListChecks, MapPin, Minimize } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
+import PermitSlide from './components/PermitSlide.vue'
 import OrganizationSlide from './components/OrganizationSlide.vue'
-import AccessSlide from './components/AccessSlide.vue'
-import { satelliteBounds, satelliteImage } from './satelliteMap'
+import { satelliteImage } from './satelliteMap'
 import MapSlide from './components/MapSlide.vue'
 import SafetySlide from './components/SafetySlide.vue'
 import cover from './assets/soekarno-hatta.webp'
 import gimika from './assets/gimika.png'
 import inJourney from './assets/injourney-airports.png'
-import { drainagePackage, project, slides, workScope } from './deck'
+import { drainagePackage, project, slides, surveyMethod, workScope } from './deck'
 import { culvertMethods } from './culvertMethods'
 import { taludMethod } from './taludMethods'
 import { safetyTopics } from './safetyTopics'
@@ -19,7 +19,9 @@ import { detailImages, locationPhotos } from './mapImages'
 import { preloadPresentation } from './preload'
 
 function indexFromHash() {
-  const id = location.hash === '#company-profile' ? 'organization' : location.hash.slice(1)
+  const aliases = { 'company-profile': 'organization', access: 'map' }
+  const hash = location.hash.slice(1)
+  const id = aliases[hash] ?? hash
   return slides.findIndex((slide) => slide.id === id)
 }
 const active = ref(Math.max(0, indexFromHash()))
@@ -37,15 +39,14 @@ function fitStage() {
   content.style.setProperty('--stage-fit-height', availableHeight / widthScale + 'px')
   content.style.setProperty('--stage-fit', Math.min(widthScale, availableHeight / content.offsetHeight))
 }
+const permitSlide = ref(null)
 const mapSlide = ref(null)
-const accessSlide = ref(null)
 const safetySlide = ref(null)
 const fullscreen = ref(false)
 const canPresent = document.fullscreenEnabled
+const pdfUrl = import.meta.env.BASE_URL + (import.meta.env.DEV ? 'dist/' : '') + 'gimika-kickoff.pdf'
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let slideAnimation
-const mapFlight = ref(null)
-let mapTween
 const ready = ref(false)
 const loadFailed = ref(false)
 const loaded = ref(0)
@@ -53,6 +54,7 @@ const total = ref(1)
 let loadController
 
 const figureUrls = [
+  ...surveyMethod.structureMethod.steps,
   ...Object.values(drainagePackage.items).flatMap(({ method }) => method),
   ...Object.values(culvertMethods).flatMap(({ steps }) => steps),
   ...taludMethod.steps,
@@ -86,13 +88,16 @@ function animateSlide() {
 
   slideAnimation = gsap.context(() => {
     const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } })
-    timeline.from('[data-enter]', {
-      opacity: 0,
-      y: 18,
-      duration: 0.58,
-      stagger: 0.075,
-      clearProps: 'opacity,transform',
-    })
+    const elements = stage.value.querySelectorAll('[data-enter]')
+    if (elements.length) {
+      timeline.from(elements, {
+        opacity: 0,
+        y: 18,
+        duration: 0.58,
+        stagger: 0.075,
+        clearProps: 'opacity,transform',
+      })
+    }
     const art = stage.value.querySelector('[data-art]')
     if (art) {
       timeline.from(art, { scale: 1.07, duration: 1.35, clearProps: 'transform' }, 0)
@@ -102,37 +107,15 @@ function animateSlide() {
 
 async function changeSlide(index, resume = false) {
   if (index < 0 || index >= slides.length || index === active.value) return
-  const from = slides[active.value].id
-  const to = slides[index].id
-  const betweenMaps = (from === 'access' && to === 'map') || (from === 'map' && to === 'access')
-  const start = betweenMaps && !reduceMotion.matches
-    ? mapFlight.value ?? (accessSlide.value ?? mapSlide.value)?.flightView()
-    : null
-
-  mapTween?.kill()
   slideAnimation?.revert()
-  mapFlight.value = start || null
   active.value = index
   await nextTick()
   if (resume) {
-    accessSlide.value?.resumeAtEnd()
+    permitSlide.value?.resumeAtEnd()
     mapSlide.value?.resumeAtEnd()
     safetySlide.value?.resumeAtEnd()
   }
-
-  const end = start && (accessSlide.value ?? mapSlide.value)?.flightView(true)
-  if (!end) {
-    mapFlight.value = null
-    animateSlide()
-    return
-  }
-
-  mapTween = gsap.to(mapFlight.value.view, {
-    ...end.view,
-    duration: 0.85,
-    ease: 'power3.inOut',
-    onComplete: () => { mapFlight.value = null },
-  })
+  animateSlide()
 }
 
 function goTo(index, resume = false) {
@@ -146,7 +129,7 @@ function syncSlide() {
 }
 
 function advance(direction) {
-  if (accessSlide.value?.navigate(direction) || mapSlide.value?.navigate(direction) || safetySlide.value?.navigate(direction)) return
+  if (permitSlide.value?.navigate(direction) || mapSlide.value?.navigate(direction) || safetySlide.value?.navigate(direction)) return
   goTo(active.value + direction, direction < 0)
 }
 
@@ -196,7 +179,6 @@ watch(stage, (element) => {
 
 onBeforeUnmount(() => {
   loadController?.abort()
-  mapTween?.kill()
   stageObserver?.disconnect()
   fitTouchDeck.removeEventListener('change', fitStage)
   slideAnimation?.revert()
@@ -235,27 +217,25 @@ onBeforeUnmount(() => {
         </button>
       </nav>
 
-      <button v-if="canPresent" class="present-button" type="button"
-        @click="toggleFullscreen().catch(syncFullscreen)"
-        :aria-label="fullscreen ? 'Keluar layar penuh' : 'Layar penuh'">
-        <component :is="fullscreen ? Minimize : Expand" :size="16" />
-        <span>{{ fullscreen ? 'Keluar layar penuh' : 'Layar penuh' }}</span>
-      </button>
+      <div class="deck-actions">
+        <a class="present-button download-pdf" :href="pdfUrl" download="gimika-kickoff.pdf" aria-label="Unduh PDF" title="Unduh PDF">
+          <Download :size="16" aria-hidden="true" />
+        </a>
+        <button v-if="canPresent" class="present-button" type="button"
+          @click="toggleFullscreen().catch(syncFullscreen)"
+          :aria-label="fullscreen ? 'Keluar layar penuh' : 'Layar penuh'">
+          <component :is="fullscreen ? Minimize : Expand" :size="16" />
+          <span>{{ fullscreen ? 'Keluar layar penuh' : 'Layar penuh' }}</span>
+        </button>
+      </div>
     </header>
 
     <main class="stage-viewport" :aria-label="slides[active].label">
-      <svg v-if="mapFlight" class="map-flight" :width="mapFlight.width" :height="mapFlight.height"
-        :viewBox="[mapFlight.view.x, mapFlight.view.y, mapFlight.view.width, mapFlight.view.height].join(' ')"
-        preserveAspectRatio="none" aria-hidden="true">
-        <image :href="satelliteImage" v-bind="satelliteBounds" />
-      </svg>
       <div ref="stage" class="stage">
         <section v-if="active === 0" class="cover slide" aria-labelledby="cover-title">
           <div class="cover-copy">
-            <p class="eyebrow" data-enter><span class="eyebrow-line"></span> KICKOFF MEETING</p>
-            <h1 id="cover-title" class="cover-title" data-enter>
-              {{ project.name }}
-            </h1>
+            <h1 id="cover-title" class="cover-title" data-enter>Rapat Koordinasi</h1>
+            <p class="cover-project-name" data-enter>{{ project.name }}</p>
             <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
           </div>
 
@@ -302,7 +282,7 @@ onBeforeUnmount(() => {
 
         <TimelineSlide v-else-if="active === 3" />
 
-        <AccessSlide v-else-if="slides[active].id === 'access'" ref="accessSlide" />
+        <PermitSlide v-else-if="slides[active].id === 'permits'" ref="permitSlide" />
 
         <MapSlide v-else-if="slides[active].id === 'map'" ref="mapSlide" />
 

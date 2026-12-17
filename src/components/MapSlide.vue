@@ -1,12 +1,12 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
-import { ArrowLeft, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
+import { ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import MapCompass from './MapCompass.vue'
 import { culvertMethods } from '../culvertMethods'
-import { additionalMapWork, locations, project } from '../deck'
+import { additionalMapWork, locations, surveyMethod } from '../deck'
 import { detailImages, locationPhotos } from '../mapImages'
-import { satelliteImage, workMapBounds, workSatelliteStyle } from '../satelliteMap'
+import { satelliteImage, workSatelliteStyle } from '../satelliteMap'
 
 const photoPinPosition = 0.67
 const workAreas = locations.filter((point) => point.mapArea)
@@ -19,6 +19,7 @@ function uDitchCamera(scale) {
 const overviewCamera = uDitchCamera(overviewScale)
 const subWork = locations.filter((point) => point.workItem)
 const walkthrough = [
+  { id: surveyMethod.id, method: true },
   { id: 'normalisasi-utara' },
   { id: 'normalisasi-utara', method: true },
   { id: 'runway-3' },
@@ -49,30 +50,51 @@ const showLocationPhoto = ref(false)
 const selectedPhoto = computed(() => locationPhotos[selected.value?.id])
 const workMenu = ref(null)
 const methodIndex = ref(0)
-const methodFigureIndex = ref(0)
 const structureMethod = computed(() => selected.value?.structureMethod ?? culvertMethods[selected.value?.id])
 const methodSteps = computed(() => selected.value?.workItem?.method ?? structureMethod.value?.steps ?? [])
-const currentStep = computed(() => methodSteps.value[methodIndex.value])
-const visibleMethodFigures = computed(() => currentStep.value?.figureSequence
-  ? [currentStep.value.figures[methodFigureIndex.value]]
-  : currentStep.value?.figures)
+
+const phasePlans = {
+  'normalisasi-utara': [['Normalisasi Saluran', 3]],
+  'runway-3': [['Pengerukan Stelling Basin', 3]],
+  'u-ditch': [['Pemasangan U-Ditch', 3]],
+  'talud-route': [
+    ['Pengalihan Saluran dan Capping Beam', 3],
+    ['Bottom Beam', 2],
+    ['Kolom dan Pasangan Batu Kali', 3],
+  ],
+  culvert: [
+    ['Persiapan Area', 3],
+    ['Pemasangan Box Culvert Pracetak Monolit', 1],
+    ['Concrete Topping', 2],
+    ['Plat Injak', 2],
+    ['Wing Wall', 4],
+    ['Penimbunan Kembali', 1],
+  ],
+}
+const methodPhases = computed(() => {
+  const id = selected.value?.id
+  const plan = phasePlans[id?.startsWith('culvert-') ? 'culvert' : id]
+  const steps = methodSteps.value
+  if (!plan) return steps.map((step, index) => ({ title: step.title, firstStep: index + 1, steps: [step] }))
+
+  let offset = 0
+  return plan.map(([title, count]) => {
+    const phase = { title, firstStep: offset + 1, steps: steps.slice(offset, offset + count) }
+    offset += count
+    return phase
+  })
+})
+const currentPhase = computed(() => methodPhases.value[methodIndex.value])
+const usesPictureSequence = computed(() => selected.value?.id !== surveyMethod.id)
 const methodLocationLabel = computed(() =>
   selected.value?.id.startsWith('culvert-') ? 'Box Culvert A–D' : selected.value?.name,
 )
 
 function stepMethod(direction) {
   if (!showMethod.value) return false
-  if (currentStep.value?.figureSequence) {
-    const nextFigure = methodFigureIndex.value + direction
-    if (nextFigure >= 0 && nextFigure < currentStep.value.figures.length) {
-      methodFigureIndex.value = nextFigure
-      return true
-    }
-  }
   const next = methodIndex.value + direction
-  if (next < 0 || next >= methodSteps.value.length) return false
+  if (next < 0 || next >= methodPhases.value.length) return false
   methodIndex.value = next
-  methodFigureIndex.value = direction < 0 && currentStep.value.figureSequence ? currentStep.value.figures.length - 1 : 0
   return true
 }
 async function openMethod(point = selected.value, { fromEnd = false, focusHeading = true } = {}) {
@@ -84,8 +106,7 @@ async function openMethod(point = selected.value, { fromEnd = false, focusHeadin
     activeWorkGroup.value = point.workGroup ?? null
     returnFocusTo = null
   }
-  methodIndex.value = fromEnd ? methodSteps.value.length - 1 : structureMethod.value?.start ?? 0
-  methodFigureIndex.value = fromEnd && currentStep.value?.figureSequence ? currentStep.value.figures.length - 1 : 0
+  methodIndex.value = fromEnd ? methodPhases.value.length - 1 : 0
   showMethod.value = true
   await nextTick()
   if (focusHeading) methodTitle.value?.focus()
@@ -98,7 +119,7 @@ function showScene(index, direction) {
     overviewCheckpoint.value = index
     return
   }
-  const point = locations.find(({ id }) => id === scene.id)
+  const point = scene.id === surveyMethod.id ? surveyMethod : locations.find(({ id }) => id === scene.id)
   if (scene.method) openMethod(point, { fromEnd: direction < 0, focusHeading: false })
   else select(point)
 }
@@ -109,7 +130,7 @@ function navigate(direction) {
   const viewingMethod = showMethod.value
   const id = viewingMethod && selected.value?.id.startsWith('culvert-') ? 'culvert-d' : selected.value?.id
   const current = overviewCheckpoint.value ?? walkthrough.findIndex(
-    (scene) => !scene.overview && scene.id === id && Boolean(scene.method) === viewingMethod,
+    (scene) => Boolean(id) && scene.id === id && Boolean(scene.method) === viewingMethod,
   )
   const next = current + direction
   if (next >= 0 && next < walkthrough.length) {
@@ -131,6 +152,50 @@ const camera = reactive({ ...overviewCamera })
 const cameraStyle = computed(() => ({
   transform: `translate3d(${camera.x * 100}%, ${camera.y * 100}%, 0) scale(${camera.scale})`,
 }))
+let labelFrame
+
+function layoutMapLabels() {
+  const frame = mapFrame.value
+  if (!frame?.clientWidth || !frame.clientHeight) return
+
+  const bounds = frame.getBoundingClientRect()
+  const shell = frame.closest('.deck-shell')
+  const obstacles = [
+    ...frame.querySelectorAll('.map-compass, .location-photo'),
+    ...(shell?.querySelectorAll('.masthead, .deck-controls, .slide-count, .map-area-footer') ?? []),
+  ].map((element) => element.getBoundingClientRect()).filter(({ width, height }) => width && height)
+  const priorityLabel = '.work-area-label, .is-selected .pin-label'
+  const labels = [...frame.querySelectorAll('.pin-label, .work-area-label')]
+    .map((element) => ({
+      element,
+      box: (element.querySelector('rect') ?? element).getBoundingClientRect(),
+      priority: Number(element.matches(priorityLabel)),
+    }))
+  labels.sort((a, b) => b.priority - a.priority)
+
+  for (const { element, box } of labels) {
+    const padding = 5
+    const fits = box.width && box.height
+      && box.left >= bounds.left + padding && box.right <= bounds.right - padding
+      && box.top >= bounds.top + padding && box.bottom <= bounds.bottom - padding
+    const overlaps = obstacles.some((obstacle) => box.left < obstacle.right + padding
+      && box.right > obstacle.left - padding && box.top < obstacle.bottom + padding
+      && box.bottom > obstacle.top - padding)
+    const visible = fits && !overlaps
+    element.classList.toggle('map-label-obscured', !visible)
+    if (visible) obstacles.push(box)
+  }
+}
+
+function scheduleMapLabels() {
+  if (labelFrame) return
+  labelFrame = requestAnimationFrame(() => {
+    labelFrame = undefined
+    layoutMapLabels()
+  })
+}
+
+watch([camera, selected, showLocationPhoto, showMethod], scheduleMapLabels, { flush: 'post' })
 const detailStyle = computed(() => {
   const point = detailPoint.value
   if (!point) return null
@@ -187,24 +252,14 @@ function animateWorkGroup(event) {
 }
 
 
-watch([showMethod, methodIndex, selected, methodFigureIndex], ([open, index, point, figureIndex], [wasOpen, previousIndex, previousPoint, previousFigure]) => {
+watch([showMethod, methodIndex, selected], ([open, index], [wasOpen, previousIndex]) => {
   methodAnimation?.revert()
-  if (reduceMotion.matches) return
-
-  if (!open) return
+  if (!open || reduceMotion.matches) return
 
   const sequence = methodSequence.value
   if (!sequence) return
-  const switchingFigure = wasOpen && point === previousPoint && index === previousIndex && figureIndex !== previousFigure
-  const direction = (switchingFigure ? figureIndex < previousFigure : index < previousIndex) ? -1 : 1
+  const direction = index < previousIndex ? -1 : 1
   methodAnimation = gsap.timeline({ defaults: { ease: 'power3.out' } })
-
-  if (switchingFigure) {
-    methodAnimation.from(sequence.querySelector('.sequence-visual'), {
-      opacity: 0, x: direction * 24, duration: 0.35, clearProps: 'opacity,transform',
-    })
-    return
-  }
 
   if (!wasOpen) {
     methodAnimation.from(sequence, {
@@ -213,7 +268,7 @@ watch([showMethod, methodIndex, selected, methodFigureIndex], ([open, index, poi
   }
 
   methodAnimation
-    .from(sequence.querySelectorAll('.sequence-counter, .sequence-slide h2'), {
+    .from(sequence.querySelectorAll('.sequence-counter, #method-sequence-title'), {
       opacity: 0, x: wasOpen ? direction * 14 : 0, duration: 0.28,
       stagger: 0.035, clearProps: 'opacity,transform',
     }, 0)
@@ -221,7 +276,7 @@ watch([showMethod, methodIndex, selected, methodFigureIndex], ([open, index, poi
       opacity: 0.2, x: wasOpen ? direction * 28 : 0, scale: 0.98, duration: 0.38,
       clearProps: 'opacity,transform',
     }, 0.025)
-    .from(sequence.querySelector('.sequence-description'), {
+    .from(sequence.querySelectorAll('.method-phase-copy'), {
       opacity: 0, y: 6, duration: 0.26, clearProps: 'opacity,transform',
     }, 0.10)
 }, { flush: 'post' })
@@ -282,6 +337,13 @@ function moveCamera(point, limitToOverview) {
   }
   return timeline
 }
+
+watch(mapFrame, (frame, _, onCleanup) => {
+  if (!frame) return
+  const observer = new ResizeObserver(scheduleMapLabels)
+  observer.observe(frame)
+  onCleanup(() => observer.disconnect())
+})
 
 async function select(point, event) {
   overviewCheckpoint.value = null
@@ -354,6 +416,7 @@ function reset({ restoreFocus = false } = {}) {
 }
 
 onBeforeUnmount(() => {
+  cancelAnimationFrame(labelFrame)
   timeline?.kill()
   methodAnimation?.revert()
   workMenuAnimation?.revert()
@@ -361,35 +424,12 @@ onBeforeUnmount(() => {
   groupAnimations.clear()
 })
 
-function flightView() {
-  const frame = mapFrame.value
-  const canvas = mapCanvas.value
-  if (!frame?.clientWidth || !frame.clientHeight || !canvas?.clientWidth || !canvas.clientHeight) return null
-  const width = frame.clientWidth
-  const height = frame.clientHeight
-  const unitsX = workMapBounds.width / (canvas.clientWidth * camera.scale)
-  const unitsY = workMapBounds.height / (canvas.clientHeight * camera.scale)
-  const left = (width - canvas.clientWidth) / 2 + camera.x * canvas.clientWidth
-  const top = (height - canvas.clientHeight) / 2 + camera.y * canvas.clientHeight
-  return {
-    width,
-    height,
-    view: { x: workMapBounds.x - left * unitsX, y: workMapBounds.y - top * unitsY, width: width * unitsX, height: height * unitsY },
-  }
-}
-
-defineExpose({ reset, navigate, resumeAtEnd, flightView })
+defineExpose({ reset, navigate, resumeAtEnd })
 </script>
 
 <template>
-  <section class="map-slide slide" :class="{ 'map-slide-expanded': !showMethod }" aria-labelledby="map-title">
-    <div v-if="showMethod" class="section-heading map-heading" data-enter>
-      <div>
-        <p class="eyebrow"><span class="eyebrow-line"></span> BANDARA SOEKARNO-HATTA</p>
-        <h1 id="map-title">Metode <em>Pelaksanaan</em></h1>
-      </div>
-    </div>
-
+  <section class="map-slide slide" :class="{ 'map-slide-expanded': !showMethod }"
+    :aria-labelledby="showMethod ? 'method-sequence-title' : 'map-title'">
     <div class="map-panel">
       <div v-show="!showMethod" class="map-area">
         <div ref="mapFrame" class="map-frame" :style="{ '--photo-pin-right': `${(1 - photoPinPosition) * 100}%` }">
@@ -420,6 +460,15 @@ defineExpose({ reset, navigate, resumeAtEnd, flightView })
                       <path class="work-area-feature" :d="point.mapArea.detail ?? point.mapArea.path" />
                     </template>
                   </g>
+                  <g v-if="point.mapArea.label && (!selected || selected === point)"
+                    class="work-area-label"
+                    :transform="`translate(${point.mapArea.label.x ?? point.x * 1100} ${point.mapArea.label.y ?? point.y * 639}) scale(${1 / Math.max(1, camera.scale)})`">
+                    <path :d="`M 0 0 V ${point.mapArea.label.offsetY} H -12`" />
+                    <rect :x="-12 - point.mapArea.label.width" :y="point.mapArea.label.offsetY - 21"
+                      :width="point.mapArea.label.width" height="42" rx="8" />
+                    <text :x="-12 - point.mapArea.label.width / 2" :y="point.mapArea.label.offsetY"
+                      text-anchor="middle" dominant-baseline="central">{{ point.mapArea.label.text }}</text>
+                  </g>
                 </template>
               </svg>
             </div>
@@ -427,7 +476,7 @@ defineExpose({ reset, navigate, resumeAtEnd, flightView })
               type="button" class="map-pin" :data-pin="point.id" :class="{ 'pin-culvert': point.workGroup, 'pin-overview-focus': !selected && point === uDitch, 'is-selected': selected === point, 'pin-with-photo': selected === point && selectedPhoto, 'pin-near-top': !selected && point.y < 0.12 }" :style="pinStyle(point)"
               :aria-label="'Perbesar ' + point.name" :aria-pressed="selected === point" @click="select(point, $event)">
               <span class="pin-dot" aria-hidden="true"></span>
-              <span class="pin-label" aria-hidden="true">{{ point.name }}</span>
+              <span v-if="!point.mapArea?.label" class="pin-label" aria-hidden="true">{{ point.name }}</span>
             </button>
           </div>
           <Transition name="location-photo">
@@ -442,42 +491,69 @@ defineExpose({ reset, navigate, resumeAtEnd, flightView })
           <MapCompass />
         </div>
         <div class="map-area-footer">
-          <div class="map-country"><MapPin :size="15" aria-hidden="true" /> CGK · {{ project.city }}</div>
           <a class="map-credit" href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
             target="_blank" rel="noopener noreferrer">© 2026 Esri and its licensors · Vantor imagery</a>
         </div>
       </div>
 
-      <section v-if="showMethod && currentStep" id="work-sequence" ref="methodSequence" class="work-sequence" aria-labelledby="method-sequence-title">
-        <div v-if="visibleMethodFigures" :key="`${currentStep.title}-${methodFigureIndex}`" class="sequence-visual sequence-figures">
-          <figure v-for="figure in visibleMethodFigures" :key="figure.src">
-            <div class="sequence-picture"><img :src="figure.src" :alt="figure.caption" /></div>
-            <figcaption>{{ figure.caption }}</figcaption>
-          </figure>
-        </div>
-        <div v-else class="sequence-visual sequence-placeholder" aria-hidden="true"><ImageIcon :size="40" /></div>
-
+      <section v-if="showMethod && currentPhase" id="work-sequence" ref="methodSequence"
+        class="work-sequence method-phase" :class="{ 'method-phase-flow': usesPictureSequence }" aria-labelledby="method-sequence-title">
+        <template v-if="usesPictureSequence">
+          <h2 id="method-sequence-title" ref="methodTitle" class="method-flow-title" tabindex="-1">{{ currentPhase.title }}</h2>
+          <ol class="sequence-visual method-flow-images" aria-label="Ilustrasi tahapan"
+            :class="{ 'method-flow-single': currentPhase.steps.length === 1 }" :start="currentPhase.firstStep">
+            <li v-for="(step, index) in currentPhase.steps" :key="step.title">
+              <figure v-for="figure in step.figures" :key="figure.src">
+                <img :src="figure.src" :alt="figure.caption" />
+              </figure>
+              <p class="method-phase-copy method-flow-caption">{{ step.title }}</p>
+              <component :is="(index + 1) % 2 === 0 ? ArrowDownLeft : ArrowRight"
+                v-if="index < currentPhase.steps.length - 1" class="method-flow-arrow"
+                :class="{ 'method-flow-arrow-down': (index + 1) % 2 === 0 }" :size="20" aria-hidden="true" />
+            </li>
+          </ol>
+        </template>
+        <template v-else>
         <div class="sequence-details">
           <header class="sequence-header">
-            <p class="map-kicker">{{ selected.workItem?.code ?? ('Kelompok ' + selected.workGroup) }} · {{ methodLocationLabel }}</p>
+            <p class="map-kicker">
+              <template v-if="selected.workItem || selected.workGroup">
+                {{ selected.workItem?.code ?? ('Kelompok ' + selected.workGroup) }} ·
+              </template>
+              {{ methodLocationLabel }}
+            </p>
             <button type="button" class="text-button" @click="reset({ restoreFocus: true })"><ArrowLeft :size="16" aria-hidden="true" /> Kembali ke peta</button>
           </header>
           <div class="sequence-slide" aria-live="polite">
-            <p class="sequence-counter">Langkah {{ methodIndex + 1 }} dari {{ methodSteps.length }}</p>
-            <h2 id="method-sequence-title" ref="methodTitle" tabindex="-1">{{ currentStep.title }}</h2>
-            <p class="sequence-description">{{ currentStep.description }}</p>
-            <p v-if="currentStep.figureSequence" class="sequence-counter sequence-figure-count">
-              Gambar {{ methodFigureIndex + 1 }} dari {{ currentStep.figures.length }}
-            </p>
+            <h2 id="method-sequence-title" ref="methodTitle" tabindex="-1">{{ currentPhase.title }}</h2>
+            <p class="sequence-counter">{{ methodIndex + 1 }} / {{ methodPhases.length }}</p>
           </div>
         </div>
+
+        <ol :key="currentPhase.title" class="sequence-visual method-phase-steps"
+          :class="{ 'method-phase-single': currentPhase.steps.length === 1 }"
+          :start="currentPhase.firstStep" :style="{ '--phase-columns': currentPhase.steps.length }">
+          <li v-for="(step, index) in currentPhase.steps" :key="step.title" class="method-phase-step">
+            <figure v-for="figure in step.figures" :key="figure.src" class="method-phase-figure">
+              <img :src="figure.src" :alt="figure.caption" />
+            </figure>
+            <div v-if="!step.figures?.length" class="sequence-placeholder" aria-hidden="true"><ImageIcon :size="40" /></div>
+            <div class="method-phase-copy">
+              <h3 v-if="step.title !== currentPhase.title">
+                <span aria-hidden="true">{{ currentPhase.firstStep + index }}.</span> {{ step.title }}
+              </h3>
+              <p v-if="currentPhase.steps.length === 1" class="sequence-description">{{ step.description }}</p>
+            </div>
+          </li>
+        </ol>
+        </template>
       </section>
 
       <div v-show="!showMethod" class="map-info">
         <header v-if="!showMethod" class="section-heading map-heading map-sidebar-heading">
           <div>
-            <p class="eyebrow">BANDARA SOEKARNO-HATTA</p>
-            <h1 id="map-title">Layout <em>Pekerjaan</em></h1>
+            <p class="eyebrow">CGK · BANDARA SOEKARNO-HATTA</p>
+            <h1 id="map-title">Layout Pekerjaan</h1>
           </div>
         </header>
         <div v-if="selected" :key="selected.id" ref="info" class="location-details" aria-live="polite">
@@ -498,10 +574,13 @@ defineExpose({ reset, navigate, resumeAtEnd, flightView })
         </div>
         <div v-else ref="workMenu" class="map-overview">
           <h2 class="work-menu-title">Pekerjaan Utama</h2>
+          <button type="button" ref="locationButtons" :data-location="surveyMethod.id"
+            class="map-work-group map-group-button" @click="openMethod(surveyMethod)">
+            {{ surveyMethod.name }} <ArrowUpRight :size="14" aria-hidden="true" />
+          </button>
           <details class="map-work-group" open @toggle="animateWorkGroup">
             <summary><span class="map-work-code">1.</span> <span>Normalisasi dan Stelling Basin</span></summary>
-            <nav aria-labelledby="map-sub-work" class="overview-list sub-work-list">
-              <h3 id="map-sub-work" class="facts-heading">Subpekerjaan</h3>
+            <nav aria-label="Normalisasi dan Stelling Basin" class="overview-list sub-work-list">
               <button v-for="point in subWork" :key="point.id" ref="locationButtons" :data-location="point.id"
                 type="button" class="work-item-button" @click="select(point, $event)">
                 <span class="work-item-code" aria-hidden="true">{{ point.workItem.code }}</span>

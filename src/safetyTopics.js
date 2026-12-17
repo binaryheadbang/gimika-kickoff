@@ -3,13 +3,13 @@ import fatalityNormalisasi from './assets/method/k3-example-fatality-normalisasi
 import fatalityBasin from './assets/method/k3-example-fatality-basin.webp'
 import fatalityCulvert from './assets/method/k3-example-fatality-culvert.webp'
 import ltiUditch from './assets/method/k3-example-lti-uditch.webp'
-import ltiTalud from './assets/method/k3-example-lti-talud.webp'
+import ltiUtilities from './assets/method/k3-example-lti-utilities.webp'
 import emergencyMap from './assets/k3-emergency-overview.webp'
 import arffPhoto from './assets/k3-emergency-arff.webp'
 import policePhoto from './assets/k3-emergency-police.webp'
 import bbkkPhoto from './assets/k3-emergency-bbkk.webp'
+import bendaPhoto from './assets/k3-emergency-benda.webp'
 import ciputraPhoto from './assets/k3-emergency-ciputra.webp'
-import mayapadaPhoto from './assets/k3-emergency-mayapada.webp'
 import zeroLti from './assets/method/k3-zero-lti.webp'
 import zeroFatality from './assets/method/k3-zero-fatality.webp'
 import zeroFod from './assets/method/k3-zero-fod.webp'
@@ -31,7 +31,7 @@ const workRisks = [
   {
     title: 'Stelling Basin', risk: 'Tinggi',
     text: 'Pekerja dapat jatuh ke air, terjebak lumpur, atau terpapar gas H₂S saat pengerukan.',
-    control: 'Utamakan pekerjaan dari darat, gunakan sistem berpasangan, dan siapkan alat apung serta detektor H₂S.',
+    control: 'Saat bekerja dari tongkang, gunakan sistem berpasangan dan siapkan alat apung serta detektor H₂S.',
     illustration: { still: fatalityBasin, alt: 'Dua pekerja memeriksa kondisi basin dari balik pembatas, dengan detektor gas dan pelampung siap pakai.' },
   },
   {
@@ -47,19 +47,19 @@ const workRisks = [
     illustration: { still: ltiUditch, alt: 'Alat angkat menahan segmen U-Ditch di atas alas. Pekerja mengawasi dari tepi galian dengan tangan dan kaki di luar celah.' },
   },
   {
-    title: 'Perkuatan Talud', risk: 'Sedang–Tinggi',
-    text: 'Bekisting dapat bergeser, ujung tulangan dapat melukai pekerja, dan batu dapat jatuh dari tumpukan.',
-    control: 'Periksa bekisting dan penopangnya, lindungi ujung tulangan, dan tata tumpukan batu agar stabil.',
-    illustration: { still: ltiTalud, alt: 'Pekerja memeriksa penopang bekisting dan pelindung ujung tulangan di lereng talud.' },
+    title: 'Pipa dan Kabel Bawah Tanah', risk: 'Tinggi–Sangat Tinggi',
+    text: 'Galian yang mengenai pipa dapat menyebabkan kebocoran. Kabel yang rusak dapat menyebabkan sengatan listrik, kebakaran, atau gangguan layanan bandara.',
+    control: 'Cek gambar utilitas, tandai jalur, dan konfirmasi lokasi lewat test pit bersama pemilik utilitas sebelum galian. Hentikan pekerjaan jika pipa atau kabel diduga terkena.',
+    illustration: { still: ltiUtilities, alt: 'Tim menandai jalur pipa dan kabel bawah tanah sebelum penggalian. Ekskavator menunggu di luar jalur yang ditandai.' },
   },
 ]
 
-const [normalisasi, basin, culvert, uditch, talud] = workRisks
+const [normalisasi, basin, culvert, uditch, utilities] = workRisks
 
 const zeroTargets = [
   {
     title: 'Zero LTI',
-    examples: [uditch, talud],
+    examples: [uditch, utilities],
     icon: HardHat, tone: 'blue', preview: 'Cedera dan kehilangan waktu kerja',
     text: 'Tidak ada cedera akibat kerja yang membuat pekerja kehilangan waktu kerja (Lost Time Injury). Briefing, pemeriksaan alat, dan penggunaan APD membantu mencegah cedera sebelum pekerjaan dimulai.',
     illustration: { still: zeroLti, alt: 'Dua pekerja memakai APD di samping alat dan daftar pemeriksaan sebelum kerja.' },
@@ -71,7 +71,7 @@ const zeroTargets = [
       {
         title: 'Normalisasi dan Stelling Basin', risk: 'Tinggi',
         text: 'Longsor di galian, tenggelam, atau terpapar gas di basin.',
-        control: 'Periksa proteksi galian. Untuk basin, utamakan kerja dari darat dan siapkan alat apung serta detektor H₂S.',
+        control: 'Periksa proteksi galian. Siapkan alat apung dan detektor H₂S untuk pekerjaan dari tongkang di basin.',
         illustrations: [normalisasi.illustration, basin.illustration],
       },
     ],
@@ -158,11 +158,14 @@ export const safetyTopics = [
           source: 'https://bbkksoetta.com/profildetail/a8b3d1c4-76a0-40e8-8342-31fe74e68f8e',
         },
       },
+      {
+        title: 'RSUD Benda Kota Tangerang', detail: 'IGD 24 jam · Jurumudi Baru',
+        number: '(021) 3895 9055', dial: '+622138959055', icon: Hospital, tone: 'green',
+        position: [-6.1439592, 106.6759356], address: 'Jl. Halim Perdanakusuma, Jurumudi Baru, Benda',
+        photo: { src: bendaPhoto, alt: 'Tampak luar gedung RSUD Benda Kota Tangerang', source: 'https://rsudbenda.tangerangkota.go.id/profile/tentang-rsud-benda-kota-tangerang' },
+      },
       { title: 'Ciputra Hospital CitraGarden City', detail: 'IGD · Kalideres', number: '(021) 2255 7777', dial: '+622122557777', icon: Hospital, tone: 'green', position: [-6.123522233, 106.7047301], address: 'Jl. Boulevard Blok G 01 No. 01, Kalideres',
         photo: { src: ciputraPhoto, alt: 'Tampak luar Ciputra Hospital CitraGarden City', source: 'https://www.ciputradevelopment.com/wp-content/uploads/2018/04/CTRA_Annual-Report-2017_released.pdf#page=87' },
-      },
-      { title: 'Mayapada Hospital Tangerang', detail: 'IGD · Modernland', number: '(021) 5578 1999', dial: '+622155781999', icon: Hospital, tone: 'green', position: [-6.2024303391, 106.6415002709], address: 'Jl. Honoris Raya Kav. 6, Modernland',
-        photo: { src: mayapadaPhoto, alt: 'Tampak luar Mayapada Hospital Tangerang', source: 'https://mayapadahospital.com/hospital/mayapada-hospital-tangerang' },
       },
     ],
   },

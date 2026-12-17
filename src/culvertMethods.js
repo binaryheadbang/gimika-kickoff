@@ -1,14 +1,12 @@
 import uDitchExcavation from './assets/method/u-ditch-sequence-excavation-demolition.webp'
 import uDitchBedding from './assets/method/u-ditch-sequence-bedding.webp'
 import uDitchInstallation from './assets/method/u-ditch-sequence-installation.webp'
-import uDitchFinished from './assets/method/u-ditch-sequence-finished.webp'
-import culvertDiversion from './assets/method/culvert-sequence-diversion.webp'
 import culvertDemolition from './assets/method/culvert-sequence-demolition.webp'
+import culvertDiversion from './assets/method/culvert-sequence-diversion.webp'
 import culvertBedding from './assets/method/culvert-sequence-bedding.webp'
 import culvertWiremesh from './assets/method/culvert-sequence-wiremesh.webp'
 import culvertBackfill from './assets/method/culvert-sequence-backfill.webp'
-import culvertFinished from './assets/method/culvert-sequence-finished.webp'
-import culvertInstallation from './assets/method/culvert-sequence-two-piece.webp'
+import culvertInstallation from './assets/method/culvert-sequence-monolith.webp'
 import culvertPour from './assets/method/culvert-sequence-pour.webp'
 import culvertApproachRebar from './assets/method/culvert-sequence-approach-rebar.webp'
 import culvertApproachSlab from './assets/method/culvert-sequence-approach-slab.webp'
@@ -25,23 +23,23 @@ const culvertSteps = [
   },
   {
     title: 'Bendungan',
-    description: 'Alihkan aliran dengan metode half-half. Kerjakan satu sisi saluran sementara aliran tetap melewati sisi lainnya.',
-    figures: [{ src: culvertDiversion, caption: 'Ilustrasi pengalihan aliran half-half pada saluran sempit' }],
+    description: 'Bendung sementara area kerja setempat dengan metode half-half. Aliran tetap melewati sisi saluran yang terbuka.',
+    figures: [{ src: culvertDiversion, caption: 'Bendungan sementara dibatasi pada area pemasangan box culvert.' }],
   },
   {
     title: 'Lean Concrete (Lantai Kerja)',
-    description: 'Buat lantai kerja dari lean concrete dengan mutu fc′ = 10 MPa dan tebal 100 mm di sisi kering yang dibendung.',
-    figures: [{ src: culvertBedding, caption: 'Ilustrasi konseptual lantai kerja di sisi kering pada pengalihan aliran half-half' }],
+    description: 'Buat lantai kerja setebal 100 mm dari lean concrete mutu fc′ = 10 MPa sebagai alas kedua unit box culvert monolit.',
+    figures: [{ src: culvertBedding, caption: 'Lantai kerja setempat berada di sisi kering, di dalam bendungan sementara.' }],
   },
   {
-    title: 'Pemasangan Precast Box Culvert 2 Pieces',
-    description: 'Pasang bagian bawah box culvert pracetak terlebih dahulu, lalu pasang bagian atas di atasnya.',
-    figures: [{ src: culvertInstallation, caption: 'Ilustrasi dua bagian pracetak yang membentuk bukaan mendekati persegi, dengan bagian bawah terpasang dan bagian atas siap diturunkan' }],
+    title: 'Pemasangan Box Culvert Pracetak Monolit',
+    description: 'Pasang dua unit box culvert pracetak monolit satu per satu dengan crane. Tempatkan keduanya berdampingan melintang terhadap arah aliran, dengan kedua bukaan menghadap hulu dan hilir.',
+    figures: [{ src: culvertInstallation, caption: 'Unit monolit pertama sudah terpasang saat unit kedua diturunkan di sebelahnya.' }],
   },
   {
     title: 'Wiremesh untuk Concrete Topping',
     description: 'Pasang wiremesh M10 di atas box culvert. Gunakan tahu beton (beton decking) sebagai penyangga wiremesh sebelum pengecoran.',
-    figures: [{ src: culvertWiremesh, caption: 'Ilustrasi wiremesh dan tahu beton pada bagian atas culvert' }],
+    figures: [{ src: culvertWiremesh, caption: 'Wiremesh dan tahu beton di atas kedua unit box culvert monolit yang sudah terpasang.' }],
   },
   {
     title: 'Pekerjaan Concrete Topping',
@@ -75,16 +73,14 @@ const culvertSteps = [
   },
   {
     title: 'Pekerjaan Wing Wall',
-    description: 'Cor wing wall dengan mutu beton fc′ = 35 MPa. Dinding sayap meneruskan kedua dinding samping, membentuk konfigurasi U pada bukaan utara dan selatan.',
+    description: 'Cor wing wall dengan mutu beton fc′ = 35 MPa. Dinding sayap melebar ke arah saluran dan menurun menjauhi bukaan culvert di sisi utara dan selatan.',
     figures: [{ src: culvertWingWall, caption: 'Ilustrasi dinding sayap berbentuk U pada ujung utara dan selatan box culvert' }],
   },
   {
     title: 'Pekerjaan Penimbunan Kembali',
     description: 'Timbun kembali celah di sekitar box culvert dengan tanah.',
-    figureSequence: true,
     figures: [
       { src: culvertBackfill, caption: 'Excavator mengisi celah di sisi box culvert dengan tanah timbunan.' },
-      { src: culvertFinished, caption: 'Timbunan selesai dan akses di atas box culvert rata. Air mengalir melalui bukaan di antara wing wall.' },
     ],
   },
 ]
@@ -136,10 +132,8 @@ culvertMethods['u-ditch'] = {
     {
       title: 'Pengadaan dan Pemasangan U-Ditch',
       description: 'Siapkan U-Ditch pracetak ukuran 1.000 × 1.000 × 1.200 mm. Pasang segmen di atas lantai kerja menggunakan crane kecil, lalu sambungkan segmen dengan mortar.',
-      figureSequence: true,
       figures: [
         { src: uDitchInstallation, caption: 'Pemasangan U-Ditch baru di kanan U-Ditch eksisting. Kedua saluran berpenampang 1 m.' },
-        { src: uDitchFinished, caption: 'U-Ditch baru terpasang sejajar dan berdampingan dengan saluran eksisting.' },
       ],
     },
   ],

@@ -1,5 +1,5 @@
 const fonts = ['DM Sans Variable', 'Space Grotesk Variable']
-const fontSample = 'Kickoff Meeting · Pekerjaan Soekarno-Hatta 0123456789 × m³ fc′'
+const fontSample = 'Rapat Koordinasi · Pekerjaan Soekarno-Hatta 0123456789 × m³ fc′'
 
 export async function preloadPresentation(imageUrls, report, signal) {
   const images = [...new Set(imageUrls.filter((url) => !url.startsWith('data:')))]
