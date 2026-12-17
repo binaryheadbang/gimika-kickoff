@@ -1,87 +1,31 @@
 import uDitchExcavation from './assets/method/u-ditch-sequence-excavation-demolition.webp'
 import uDitchBedding from './assets/method/u-ditch-sequence-bedding.webp'
 import uDitchInstallation from './assets/method/u-ditch-sequence-installation.webp'
-import culvertDemolition from './assets/method/culvert-sequence-demolition.webp'
-import culvertDiversion from './assets/method/culvert-sequence-diversion.webp'
 import culvertBedding from './assets/method/culvert-sequence-bedding.webp'
-import culvertWiremesh from './assets/method/culvert-sequence-wiremesh.webp'
 import culvertBackfill from './assets/method/culvert-sequence-backfill.webp'
 import culvertInstallation from './assets/method/culvert-sequence-monolith.webp'
-import culvertPour from './assets/method/culvert-sequence-pour.webp'
-import culvertApproachRebar from './assets/method/culvert-sequence-approach-rebar.webp'
-import culvertApproachSlab from './assets/method/culvert-sequence-approach-slab.webp'
-import culvertWingWallRebar from './assets/method/culvert-sequence-wing-wall-rebar.webp'
 import culvertWingWall from './assets/method/culvert-sequence-wing-wall.webp'
-import culvertWingFoundationRebar from './assets/method/culvert-sequence-wing-foundation-rebar.webp'
-import culvertWingFoundation from './assets/method/culvert-sequence-wing-foundation.webp'
 
 const culvertSteps = [
   {
-    title: 'Pembongkaran Culvert Lama',
-    description: 'Satu excavator menstabilkan bagian atas culvert lama. Crane yang dilengkapi stone breaker digunakan untuk pembongkaran.',
-    figures: [{ src: culvertDemolition, caption: 'Ilustrasi konseptual stabilisasi dan pembongkaran culvert lama' }],
-  },
-  {
-    title: 'Bendungan',
-    description: 'Bendung sementara area kerja setempat dengan metode half-half. Aliran tetap melewati sisi saluran yang terbuka.',
-    figures: [{ src: culvertDiversion, caption: 'Bendungan sementara dibatasi pada area pemasangan box culvert.' }],
-  },
-  {
-    title: 'Lean Concrete (Lantai Kerja)',
-    description: 'Buat lantai kerja setebal 100 mm dari lean concrete mutu fc′ = 10 MPa sebagai alas kedua unit box culvert monolit.',
+    title: 'Persiapan dan Lantai Kerja',
+    description: 'Bongkar culvert lama, atur aliran sementara dengan metode half-half, dan siapkan lantai kerja lean concrete.',
     figures: [{ src: culvertBedding, caption: 'Lantai kerja setempat berada di sisi kering, di dalam bendungan sementara.' }],
   },
   {
-    title: 'Pemasangan Box Culvert Pracetak Monolit',
-    description: 'Pasang dua unit box culvert pracetak monolit satu per satu dengan crane. Tempatkan keduanya berdampingan melintang terhadap arah aliran, dengan kedua bukaan menghadap hulu dan hilir.',
+    title: 'Pemasangan Box Culvert Monolit',
+    description: 'Pasang dua unit box culvert pracetak monolit berdampingan dengan crane.',
     figures: [{ src: culvertInstallation, caption: 'Unit monolit pertama sudah terpasang saat unit kedua diturunkan di sebelahnya.' }],
   },
   {
-    title: 'Wiremesh untuk Concrete Topping',
-    description: 'Pasang wiremesh M10 di atas box culvert. Gunakan tahu beton (beton decking) sebagai penyangga wiremesh sebelum pengecoran.',
-    figures: [{ src: culvertWiremesh, caption: 'Wiremesh dan tahu beton di atas kedua unit box culvert monolit yang sudah terpasang.' }],
+    title: 'Topping, Plat Injak, dan Wing Wall',
+    description: 'Pasang wiremesh, lalu cor topping, plat injak, dan dinding sayap sesuai gambar kerja.',
+    figures: [{ src: culvertWingWall, caption: 'Box culvert dengan topping, plat injak, dan dinding sayap.' }],
   },
   {
-    title: 'Pekerjaan Concrete Topping',
-    description: 'Cor concrete topping di atas box culvert dengan mutu beton fc′ = 35 MPa.',
-    figures: [{ src: culvertPour, caption: 'Ilustrasi pengecoran concrete topping di atas box culvert' }],
-  },
-  {
-    title: 'Penulangan Plat Injak',
-    description: 'Pasang tulangan plat injak di kedua sisi akses menuju box culvert.',
-    figures: [{ src: culvertApproachRebar, caption: 'Ilustrasi rangka tulangan plat injak di kedua sisi akses' }],
-  },
-  {
-    title: 'Pekerjaan Plat Injak',
-    description: 'Cor plat injak dengan mutu beton fc′ = 35 MPa.',
-    figures: [{ src: culvertApproachSlab, caption: 'Ilustrasi plat injak beton di kedua sisi akses' }],
-  },
-  {
-    title: 'Penulangan Fondasi Wing Wall',
-    description: 'Pasang tulangan fondasi wing wall sesuai gambar kerja.',
-    figures: [{ src: culvertWingFoundationRebar, caption: 'Ilustrasi tulangan fondasi sebelum pemasangan dinding sayap' }],
-  },
-  {
-    title: 'Pekerjaan Fondasi Wing Wall',
-    description: 'Cor fondasi wing wall dengan mutu beton fc′ = 35 MPa.',
-    figures: [{ src: culvertWingFoundation, caption: 'Ilustrasi fondasi beton sebelum pemasangan dinding sayap' }],
-  },
-  {
-    title: 'Penulangan Wing Wall',
-    description: 'Pasang tulangan dinding sayap pada ujung utara dan selatan box culvert.',
-    figures: [{ src: culvertWingWallRebar, caption: 'Ilustrasi penulangan dinding sayap di kedua ujung box culvert' }],
-  },
-  {
-    title: 'Pekerjaan Wing Wall',
-    description: 'Cor wing wall dengan mutu beton fc′ = 35 MPa. Dinding sayap melebar ke arah saluran dan menurun menjauhi bukaan culvert di sisi utara dan selatan.',
-    figures: [{ src: culvertWingWall, caption: 'Ilustrasi dinding sayap berbentuk U pada ujung utara dan selatan box culvert' }],
-  },
-  {
-    title: 'Pekerjaan Penimbunan Kembali',
+    title: 'Penimbunan Kembali',
     description: 'Timbun kembali celah di sekitar box culvert dengan tanah.',
-    figures: [
-      { src: culvertBackfill, caption: 'Excavator mengisi celah di sisi box culvert dengan tanah timbunan.' },
-    ],
+    figures: [{ src: culvertBackfill, caption: 'Excavator mengisi celah di sisi box culvert dengan tanah timbunan.' }],
   },
 ]
 

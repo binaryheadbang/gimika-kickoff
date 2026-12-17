@@ -57,19 +57,8 @@ const phasePlans = {
   'normalisasi-utara': [['Normalisasi Saluran', 3]],
   'runway-3': [['Pengerukan Stelling Basin', 3]],
   'u-ditch': [['Pemasangan U-Ditch', 3]],
-  'talud-route': [
-    ['Pengalihan Saluran dan Capping Beam', 3],
-    ['Bottom Beam', 2],
-    ['Kolom dan Pasangan Batu Kali', 3],
-  ],
-  culvert: [
-    ['Persiapan Area', 3],
-    ['Pemasangan Box Culvert Pracetak Monolit', 1],
-    ['Concrete Topping', 2],
-    ['Plat Injak', 2],
-    ['Wing Wall', 4],
-    ['Penimbunan Kembali', 1],
-  ],
+  'talud-route': [['Perkuatan Talud', 4]],
+  culvert: [['Box Culvert A–D', 4]],
 }
 const methodPhases = computed(() => {
   const id = selected.value?.id
