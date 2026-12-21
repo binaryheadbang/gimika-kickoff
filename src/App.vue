@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, CalendarDays, Download, Expand, FileText, ListChecks, MapPin, Minimize } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Download, Expand, FileText, ListChecks, Minimize } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
 import PermitSlide from './components/PermitSlide.vue'
@@ -8,7 +8,7 @@ import OrganizationSlide from './components/OrganizationSlide.vue'
 import { satelliteImage } from './satelliteMap'
 import MapSlide from './components/MapSlide.vue'
 import SafetySlide from './components/SafetySlide.vue'
-import cover from './assets/soekarno-hatta.webp'
+import cover from './assets/rapat-koordinasi-22-desember-2026.jpg'
 import gimika from './assets/gimika.png'
 import inJourney from './assets/injourney-airports.png'
 import { drainagePackage, project, slides, surveyMethod, workScope } from './deck'
@@ -32,10 +32,10 @@ let stageObserver
 function fitStage() {
   const content = stage.value
   const viewport = content?.parentElement
-  if (!viewport || !fitTouchDeck.matches || !content.offsetHeight) return
+  if (!viewport || !content.offsetHeight || content.querySelector('.map-slide-expanded')) return
 
-  const widthScale = Math.min(1, (viewport.clientWidth - 2) / content.offsetWidth)
-  const availableHeight = viewport.clientHeight - 2
+  const widthScale = Math.min(1, Math.max(1, viewport.clientWidth - 2) / content.offsetWidth)
+  const availableHeight = Math.max(1, viewport.clientHeight - 2)
   content.style.setProperty('--stage-fit-height', availableHeight / widthScale + 'px')
   content.style.setProperty('--stage-fit', Math.min(widthScale, availableHeight / content.offsetHeight))
 }
@@ -232,22 +232,10 @@ onBeforeUnmount(() => {
 
     <main class="stage-viewport" :aria-label="slides[active].label">
       <div ref="stage" class="stage">
-        <section v-if="active === 0" class="cover slide" aria-labelledby="cover-title">
-          <div class="cover-copy">
-            <h1 id="cover-title" class="cover-title" data-enter>Rapat Koordinasi</h1>
-            <p class="cover-project-name" data-enter>{{ project.name }}</p>
-            <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
-          </div>
-
-          <figure class="hero-art" data-enter>
-            <img :src="cover" alt="Foto udara terminal Bandara Internasional Soekarno-Hatta" data-art fetchpriority="high" />
-            <figcaption class="hero-caption">
-              <div class="hero-location">
-                <MapPin :size="20" aria-hidden="true" />
-                <div><strong>{{ project.airport }}</strong><span>{{ project.city }}</span></div>
-              </div>
-            </figcaption>
-          </figure>
+        <section v-if="active === 0" class="bookend-slide slide" aria-labelledby="cover-title">
+          <h1 id="cover-title" data-enter>
+            <img :src="cover" :alt="'Selamat datang. Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" fetchpriority="high" />
+          </h1>
         </section>
 
         <OrganizationSlide v-else-if="slides[active].id === 'organization'" />
@@ -288,8 +276,10 @@ onBeforeUnmount(() => {
 
         <SafetySlide v-else-if="slides[active].id === 'k3'" ref="safetySlide" />
 
-        <section v-else class="closing-slide slide" aria-labelledby="closing-title">
-          <h1 id="closing-title" data-enter>Terima <em>Kasih</em></h1>
+        <section v-else class="bookend-slide slide" aria-labelledby="closing-title">
+          <h1 id="closing-title" data-enter>
+            <img :src="cover" :alt="'Terima kasih. Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" />
+          </h1>
         </section>
       </div>
     </main>

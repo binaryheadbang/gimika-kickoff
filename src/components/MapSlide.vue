@@ -42,6 +42,8 @@ const methodTitle = ref(null)
 const methodSequence = ref(null)
 const mapFrame = ref(null)
 const mapCanvas = ref(null)
+const mapInfo = ref(null)
+const mapInfoContent = ref(null)
 const showLocationPhoto = ref(false)
 const selectedPhoto = computed(() => locationPhotos[selected.value?.id])
 const workMenu = ref(null)
@@ -324,6 +326,21 @@ watch(mapFrame, (frame, _, onCleanup) => {
   onCleanup(() => observer.disconnect())
 })
 
+watch([mapInfo, mapInfoContent], ([sidebar, content], _, onCleanup) => {
+  if (!sidebar || !content) return
+  const fit = () => {
+    if (!sidebar.clientHeight || !content.offsetHeight) return
+    const style = getComputedStyle(sidebar)
+    const available = sidebar.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+    content.style.setProperty('--map-info-fit', Math.min(1, Math.max(1, available) / content.offsetHeight))
+  }
+  const observer = new ResizeObserver(fit)
+  observer.observe(sidebar)
+  observer.observe(content)
+  fit()
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
+
 async function select(point, event) {
   if (!showMethod.value && selected.value === point) {
     if (selectedPhoto.value) showLocationPhoto.value = true
@@ -530,7 +547,8 @@ defineExpose({ reset, navigate, resumeAtEnd })
         </template>
       </section>
 
-      <div v-show="!showMethod" class="map-info">
+      <div v-show="!showMethod" ref="mapInfo" class="map-info">
+        <div ref="mapInfoContent" class="map-info-content">
         <header v-if="!showMethod" class="section-heading map-heading map-sidebar-heading">
           <div>
             <p class="eyebrow">CGK · BANDARA SOEKARNO-HATTA</p>
@@ -588,6 +606,7 @@ defineExpose({ reset, navigate, resumeAtEnd })
               </ul>
             </details>
           </template>
+        </div>
         </div>
       </div>
     </div>
