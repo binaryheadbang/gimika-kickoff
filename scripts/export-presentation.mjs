@@ -19,7 +19,7 @@ try {
   await page.goto(url, { waitUntil: 'load' })
   await page.locator('.deck-shell').waitFor({ timeout: 60_000 })
   await page.addStyleTag({ content: `
-    .deck-actions, .deck-controls, .map-back, .sequence-header .text-button,
+    .deck-actions, .deck-controls, .bookend-fullscreen, .map-back, .sequence-header .text-button,
     .safety-contact-reset, .location-photo button { visibility: hidden; }
     .map-info, .schedule-scroll, .stage-viewport { scrollbar-width: none; }
   ` })

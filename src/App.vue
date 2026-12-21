@@ -288,6 +288,14 @@ onBeforeUnmount(() => {
       </div>
     </main>
 
+    <button v-if="canPresent && (active === 0 || active === slides.length - 1)"
+      class="present-button bookend-fullscreen" type="button"
+      @click="toggleFullscreen().catch(syncFullscreen)"
+      :aria-label="fullscreen ? 'Keluar layar penuh' : 'Layar penuh'"
+      :title="fullscreen ? 'Keluar layar penuh' : 'Layar penuh'">
+      <component :is="fullscreen ? Minimize : Expand" :size="18" aria-hidden="true" />
+    </button>
+
     <footer class="deck-footer">
       <div class="slide-count" aria-live="polite">
         <span class="slide-count-current">{{ String(active + 1).padStart(2, '0') }}</span>
