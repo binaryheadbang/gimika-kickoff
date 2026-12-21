@@ -11,13 +11,18 @@ const airsideSignatories = [
 const permits = [
   {
     area: 'Landside',
+    work: ['Pekerjaan U-Ditch'],
     signatories: [
       { name: 'TOCC', fullName: 'Terminal Operation Control Center' },
       { name: 'OD T3/Inter' },
       ...airsideSignatories,
     ],
   },
-  { area: 'Airside', signatories: airsideSignatories },
+  {
+    area: 'Airside',
+    work: ['Penggantian Culvert', 'Normalisasi', 'Stelling Basin', 'Perkuatan Talud'],
+    signatories: airsideSignatories,
+  },
 ]
 
 const attachments = [
@@ -40,7 +45,7 @@ watch([slide, index], ([element, current], [previousElement, previous], onCleanu
     .from(element.querySelector('.permit-card-header'), {
       opacity: 0, x: previousElement ? 18 * direction : 0, y: 8, duration: 0.28,
     })
-    .from(element.querySelectorAll('.permit-document, .permit-approvals'), {
+    .from(element.querySelectorAll('.permit-document, .permit-approvals, .permit-work-card'), {
       opacity: 0, y: 10, duration: 0.3, stagger: 0.06,
     }, 0.06)
     .from(element.querySelectorAll('.permit-signatures li'), {
@@ -95,6 +100,12 @@ defineExpose({ navigate, resumeAtEnd })
               <strong>{{ name }}</strong>
               <span v-if="fullName">{{ fullName }}</span>
             </li>
+          </ul>
+        </section>
+        <section class="permit-work-card" aria-labelledby="permit-work-title">
+          <h3 id="permit-work-title">Pekerjaan</h3>
+          <ul class="permit-work-scope">
+            <li v-for="work in permit.work" :key="work">{{ work }}</li>
           </ul>
         </section>
       </div>

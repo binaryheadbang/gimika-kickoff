@@ -103,7 +103,12 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .permit-card-header .eyebrow { font-size: clamp(13px, 1.4vw, 20px); }
 .permit-card-header h2 { margin-top: 7px; font: 700 clamp(34px, 5.4vw, 78px)/1.08 var(--display); letter-spacing: -.045em; }
 .permit-card-header .sequence-counter { padding-top: 3px; color: var(--blue); font-size: clamp(14px, 1.45vw, 21px); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.permit-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(8px, 1.5vw, 18px); }
+.permit-work-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: clamp(12px, 1.65vw, 24px); }
+.permit-work-card h3 { margin: 0 0 10px; font: 700 clamp(22px, 2.45vw, 35px)/1.12 var(--display); }
+.permit-work-scope { display: grid; gap: clamp(5px, .8vh, 9px); margin: 0; padding: 0; list-style: none; }
+.permit-work-scope li { display: flex; align-items: baseline; gap: 7px; color: var(--ink); font-size: clamp(15px, 1.65vw, 25px); line-height: 1.2; font-weight: 750; }
+.permit-work-scope li::before { content: ''; flex: 0 0 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.permit-flow { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(8px, 1.5vw, 18px); }
 .permit-document, .permit-approvals { border: 1px solid var(--line); border-radius: 16px; padding: clamp(12px, 2.4vw, 32px); }
 .permit-document { display: grid; align-content: center; justify-items: start; gap: 8px; color: white; background: linear-gradient(145deg, #174979, #102e4e); border-color: #153a63; }
 .permit-document svg { color: #aad9ff; }
@@ -972,30 +977,53 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
 .method-flow-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .method-flow-images { margin: 0; padding: 0; list-style: none; }
 .method-flow-images {
+  --flow-gap: clamp(22px, 3vw, 44px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: center;
-  gap: clamp(12px, 2vw, 28px);
+  gap: var(--flow-gap);
 }
 .method-flow-images li { position: relative; min-width: 0; }
-.method-flow-images img { display: block; width: 100%; max-height: min(31vh, 31vw); object-fit: contain; border-radius: 10px; }
+.method-flow-images img { display: block; width: 100%; max-height: min(29vh, 29vw); object-fit: contain; border-radius: 10px; }
 .method-flow-single { grid-template-columns: minmax(0, 1fr); }
 .method-flow-single img { max-height: min(58vh, 58vw); }
 .method-flow-arrow {
   position: absolute;
   z-index: 1;
   top: 50%;
-  left: calc(100% + clamp(6px, 1vw, 14px));
+  left: calc(100% + var(--flow-gap) / 2);
   transform: translate(-50%, -50%);
-  width: clamp(12px, 1.5vw, 20px);
-  color: var(--blue);
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 2.4vw, 34px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #145ab4;
+  color: white;
 }
-.method-flow-arrow-down { top: calc(100% + clamp(6px, 1vw, 14px)); left: 0; }
+.method-flow-arrow svg { width: 68%; height: 68%; }
+.method-flow-arrow-down { top: calc(100% + var(--flow-gap) / 2); left: 50%; }
+.method-flow-arrow-left { left: calc(var(--flow-gap) / -2); }
 .method-flow-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: clamp(4px, .6vw, 9px);
   color: var(--ink);
   text-align: center;
   font-size: clamp(11px, 1.4vw, 20px);
   font-weight: 700;
   line-height: 1.2;
+}
+.method-flow-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(20px, 2.4vw, 34px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #153a63;
+  color: white;
+  font-weight: 800;
 }

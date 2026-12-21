@@ -9,9 +9,9 @@ import basinSpreading from './assets/method/basin-sequence-spreading.webp'
 
 export const slides = [
   { id: 'opening', label: 'Pembukaan' },
-  { id: 'organization', label: 'Struktur Organisasi' },
   { id: 'project', label: 'Detail Proyek' },
   { id: 'timeline', label: 'Jadwal' },
+  { id: 'organization', label: 'Struktur Organisasi' },
   { id: 'permits', label: 'Izin Kerja' },
   { id: 'map', label: 'Layout Pekerjaan' },
   { id: 'k3', label: 'K3' },

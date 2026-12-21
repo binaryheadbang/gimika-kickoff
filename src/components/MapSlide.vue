@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
-import { ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ImageIcon, MapPin, X } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import MapCompass from './MapCompass.vue'
 import { culvertMethods } from '../culvertMethods'
@@ -24,22 +24,18 @@ const walkthrough = [
   { id: 'normalisasi-utara', method: true },
   { id: 'runway-3' },
   { id: 'runway-3', method: true },
-  { overview: true },
   { id: 'culvert-a' },
   { id: 'culvert-b' },
   { id: 'culvert-c' },
   { id: 'culvert-d' },
   { id: 'culvert-d', method: true },
-  { overview: true },
   { id: 'u-ditch' },
   { id: 'u-ditch', method: true },
-  { overview: true },
   { id: 'talud-route' },
   { id: 'talud-route', method: true },
 ]
 const detailScale = 3.15
 const selected = shallowRef(null)
-const overviewCheckpoint = ref(null)
 const activeWorkGroup = ref(null)
 const showMethod = ref(false)
 const methodTitle = ref(null)
@@ -88,7 +84,6 @@ function stepMethod(direction) {
 }
 async function openMethod(point = selected.value, { fromEnd = false, focusHeading = true } = {}) {
   timeline?.kill()
-  overviewCheckpoint.value = null
   showLocationPhoto.value = false
   if (point !== selected.value) {
     selected.value = point
@@ -103,11 +98,6 @@ async function openMethod(point = selected.value, { fromEnd = false, focusHeadin
 
 function showScene(index, direction) {
   const scene = walkthrough[index]
-  if (scene.overview) {
-    reset()
-    overviewCheckpoint.value = index
-    return
-  }
   const point = scene.id === surveyMethod.id ? surveyMethod : locations.find(({ id }) => id === scene.id)
   if (scene.method) openMethod(point, { fromEnd: direction < 0, focusHeading: false })
   else select(point)
@@ -118,7 +108,7 @@ function navigate(direction) {
 
   const viewingMethod = showMethod.value
   const id = viewingMethod && selected.value?.id.startsWith('culvert-') ? 'culvert-d' : selected.value?.id
-  const current = overviewCheckpoint.value ?? walkthrough.findIndex(
+  const current = walkthrough.findIndex(
     (scene) => Boolean(id) && scene.id === id && Boolean(scene.method) === viewingMethod,
   )
   const next = current + direction
@@ -335,7 +325,6 @@ watch(mapFrame, (frame, _, onCleanup) => {
 })
 
 async function select(point, event) {
-  overviewCheckpoint.value = null
   if (!showMethod.value && selected.value === point) {
     if (selectedPhoto.value) showLocationPhoto.value = true
     return
@@ -370,9 +359,7 @@ function dismissLocationPhoto() {
 }
 
 function reset({ restoreFocus = false } = {}) {
-  const wasAtCheckpoint = overviewCheckpoint.value !== null
-  overviewCheckpoint.value = null
-  if (!selected.value) return wasAtCheckpoint
+  if (!selected.value) return false
   const previous = selected.value
   showLocationPhoto.value = false
   showMethod.value = false
@@ -491,14 +478,19 @@ defineExpose({ reset, navigate, resumeAtEnd })
           <h2 id="method-sequence-title" ref="methodTitle" class="method-flow-title" tabindex="-1">{{ currentPhase.title }}</h2>
           <ol class="sequence-visual method-flow-images" aria-label="Ilustrasi tahapan"
             :class="{ 'method-flow-single': currentPhase.steps.length === 1 }" :start="currentPhase.firstStep">
-            <li v-for="(step, index) in currentPhase.steps" :key="step.title">
+            <li v-for="(step, index) in currentPhase.steps" :key="step.title"
+              :style="{ gridRow: Math.floor(index / 2) + 1, gridColumn: index % 4 === 0 || index % 4 === 3 ? 1 : 2 }">
               <figure v-for="figure in step.figures" :key="figure.src">
                 <img :src="figure.src" :alt="figure.caption" />
               </figure>
-              <p class="method-phase-copy method-flow-caption">{{ step.title }}</p>
-              <component :is="(index + 1) % 2 === 0 ? ArrowDownLeft : ArrowRight"
-                v-if="index < currentPhase.steps.length - 1" class="method-flow-arrow"
-                :class="{ 'method-flow-arrow-down': (index + 1) % 2 === 0 }" :size="20" aria-hidden="true" />
+              <p class="method-phase-copy method-flow-caption">
+                <span class="method-flow-number">{{ currentPhase.firstStep + index }}</span>
+                {{ step.title }}
+              </p>
+              <span v-if="index < currentPhase.steps.length - 1" class="method-flow-arrow"
+                :class="{ 'method-flow-arrow-down': index % 2 === 1, 'method-flow-arrow-left': index % 4 === 2 }" aria-hidden="true">
+                <component :is="[ArrowRight, ArrowDown, ArrowLeft, ArrowDown][index % 4]" :size="24" :stroke-width="3" />
+              </span>
             </li>
           </ol>
         </template>

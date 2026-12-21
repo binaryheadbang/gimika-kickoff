@@ -252,7 +252,7 @@ onBeforeUnmount(() => {
 
         <OrganizationSlide v-else-if="slides[active].id === 'organization'" />
 
-        <section v-else-if="active === 2" class="project-slide slide" aria-labelledby="project-title">
+        <section v-else-if="slides[active].id === 'project'" class="project-slide slide" aria-labelledby="project-title">
           <div class="section-heading" data-enter>
             <p class="eyebrow"><span class="eyebrow-line"></span> KONTRAK &amp; LINGKUP PEKERJAAN</p>
             <h1 id="project-title">Detail <em>Proyek</em></h1>
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <TimelineSlide v-else-if="active === 3" />
+        <TimelineSlide v-else-if="slides[active].id === 'timeline'" />
 
         <PermitSlide v-else-if="slides[active].id === 'permits'" ref="permitSlide" />
 
