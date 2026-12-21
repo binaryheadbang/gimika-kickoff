@@ -393,10 +393,15 @@ button, figure, h1, h2, p, dl, dd { margin: 0; }
   pointer-events: none;
 }
 
-.stage:has(.bookend-slide) { padding: 0; }
-.bookend-slide { width: 100%; }
-.bookend-slide h1 { margin: 0; }
-.bookend-slide img { display: block; width: 100%; height: auto; object-fit: contain; }
+.deck-shell:has(.bookend-slide) { width: 100dvw; max-width: none; padding: 0; grid-template-rows: minmax(0, 1fr); background: white; }
+.deck-shell:has(.bookend-slide) :is(.masthead, .deck-footer) { display: none; }
+.stage:has(.bookend-slide) { inset: 0; width: 100%; height: 100%; padding: 0; transform: none; }
+.bookend-slide, .bookend-slide h1 { width: 100%; height: 100%; min-height: 0; margin: 0; }
+.bookend-image { display: block; width: 100%; height: 100%; border: 0; padding: 0; background: white; }
+.bookend-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .deck-shell:has(.bookend-slide) { width: 100dvh; }
+}
 .organization-slide { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(8px, 2vh, 20px); }
 .organization-slide .section-heading h1 { font-size: clamp(25px, 4.2vw, 58px); }
 .organization-chart { position: relative; width: min(100%, 1040px); margin-inline: auto; }

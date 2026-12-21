@@ -32,7 +32,7 @@ let stageObserver
 function fitStage() {
   const content = stage.value
   const viewport = content?.parentElement
-  if (!viewport || !content.offsetHeight || content.querySelector('.map-slide-expanded')) return
+  if (!viewport || !content.offsetHeight || content.querySelector('.map-slide-expanded, .bookend-slide')) return
 
   const widthScale = Math.min(1, Math.max(1, viewport.clientWidth - 2) / content.offsetWidth)
   const availableHeight = Math.max(1, viewport.clientHeight - 2)
@@ -233,8 +233,10 @@ onBeforeUnmount(() => {
     <main class="stage-viewport" :aria-label="slides[active].label">
       <div ref="stage" class="stage">
         <section v-if="active === 0" class="bookend-slide slide" aria-labelledby="cover-title">
-          <h1 id="cover-title" data-enter>
-            <img :src="cover" :alt="'Selamat datang. Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" fetchpriority="high" />
+          <h1 id="cover-title" aria-label="Rapat Koordinasi">
+            <button type="button" class="bookend-image" aria-label="Lanjut ke Detail Proyek" @click="advance(1)">
+              <img :src="cover" :alt="'Selamat datang. Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" fetchpriority="high" />
+            </button>
           </h1>
         </section>
 
@@ -277,8 +279,10 @@ onBeforeUnmount(() => {
         <SafetySlide v-else-if="slides[active].id === 'k3'" ref="safetySlide" />
 
         <section v-else class="bookend-slide slide" aria-labelledby="closing-title">
-          <h1 id="closing-title" data-enter>
-            <img :src="cover" :alt="'Terima kasih. Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" />
+          <h1 id="closing-title" aria-label="Terima Kasih">
+            <button type="button" class="bookend-image" aria-label="Kembali ke halaman sebelumnya" @click="advance(-1)">
+              <img :src="cover" :alt="'Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" />
+            </button>
           </h1>
         </section>
       </div>
