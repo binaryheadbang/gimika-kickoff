@@ -8,6 +8,7 @@ import basinExcavation from './assets/method/basin-sequence-excavation.webp'
 import basinSpreading from './assets/method/basin-sequence-spreading.webp'
 
 export const slides = [
+  { id: 'welcome', label: 'Sampul' },
   { id: 'opening', label: 'Pembukaan' },
   { id: 'project', label: 'Detail Proyek' },
   { id: 'timeline', label: 'Jadwal' },

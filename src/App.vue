@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, Download, Expand, FileText, ListChecks, Minimize } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, CalendarDays, Download, Expand, FileText, ListChecks, MapPin, Minimize } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import TimelineSlide from './components/TimelineSlide.vue'
 import PermitSlide from './components/PermitSlide.vue'
@@ -9,6 +9,7 @@ import { satelliteImage } from './satelliteMap'
 import MapSlide from './components/MapSlide.vue'
 import SafetySlide from './components/SafetySlide.vue'
 import cover from './assets/rapat-koordinasi-22-desember-2026.jpg'
+import airportCover from './assets/soekarno-hatta.webp'
 import gimika from './assets/gimika.png'
 import inJourney from './assets/injourney-airports.png'
 import { drainagePackage, project, slides, surveyMethod, workScope } from './deck'
@@ -61,7 +62,7 @@ const figureUrls = [
 ].flatMap(({ figures }) => figures?.map(({ src }) => src) ?? [])
 
 const presentationImages = [
-  gimika, inJourney, cover, satelliteImage,
+  gimika, inJourney, cover, airportCover, satelliteImage,
   ...Object.values(detailImages), ...Object.values(locationPhotos), ...figureUrls,
   ...safetyTopics.flatMap(({ map, items }) => map ? [map, ...items.flatMap(({ photo }) => photo ? [photo.src] : [])] : []),
   ...safetyTopics.flatMap(({ items }) => items.flatMap(({ illustration, illustrations }) =>
@@ -204,7 +205,7 @@ onBeforeUnmount(() => {
   <template v-else>
   <div class="deck-shell">
     <header class="masthead">
-      <a class="brand" href="#opening" @click.prevent="goTo(0)" aria-label="Gimika dan InJourney Airports, kembali ke pembukaan">
+      <a class="brand" href="#welcome" @click.prevent="goTo(0)" aria-label="Gimika dan InJourney Airports, kembali ke pembukaan">
         <img class="brand-gimika" :src="gimika" alt="Gimika" />
         <span class="brand-divider" aria-hidden="true"></span>
         <img class="brand-injourney" :src="inJourney" alt="InJourney Airports" />
@@ -232,12 +233,30 @@ onBeforeUnmount(() => {
 
     <main class="stage-viewport" :aria-label="slides[active].label">
       <div ref="stage" class="stage">
-        <section v-if="active === 0" class="bookend-slide slide" aria-labelledby="cover-title">
-          <h1 id="cover-title" aria-label="Rapat Koordinasi">
-            <button type="button" class="bookend-image" aria-label="Lanjut ke Detail Proyek" @click="advance(1)">
+        <section v-if="active === 0" class="bookend-slide slide" aria-labelledby="welcome-title">
+          <h1 id="welcome-title" aria-label="Rapat Koordinasi">
+            <button type="button" class="bookend-image" aria-label="Lanjut ke Pembukaan" @click="advance(1)">
               <img :src="cover" :alt="'Selamat datang. Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" fetchpriority="high" />
             </button>
           </h1>
+        </section>
+
+        <section v-else-if="slides[active].id === 'opening'" class="cover slide" aria-labelledby="cover-title">
+          <div class="cover-copy">
+            <h1 id="cover-title" class="cover-title" data-enter>Rapat Koordinasi</h1>
+            <p class="cover-project-name" data-enter>{{ project.name }}</p>
+            <p class="project-period" data-enter><CalendarDays :size="18" aria-hidden="true" /> <span>Masa pelaksanaan · <span>{{ project.contractPeriod }}</span></span></p>
+          </div>
+
+          <figure class="hero-art" data-enter>
+            <img :src="airportCover" alt="Foto udara terminal Bandara Internasional Soekarno-Hatta" data-art fetchpriority="high" />
+            <figcaption class="hero-caption">
+              <div class="hero-location">
+                <MapPin :size="20" aria-hidden="true" />
+                <div><strong>{{ project.airport }}</strong><span>{{ project.city }}</span></div>
+              </div>
+            </figcaption>
+          </figure>
         </section>
 
         <OrganizationSlide v-else-if="slides[active].id === 'organization'" />
