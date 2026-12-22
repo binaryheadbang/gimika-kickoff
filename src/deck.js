@@ -17,6 +17,7 @@ export const slides = [
   { id: 'map', label: 'Layout Pekerjaan' },
   { id: 'k3', label: 'K3' },
   { id: 'thanks', label: 'Terima Kasih' },
+  { id: 'closing', label: 'Penutup' },
 ]
 
 export const project = {

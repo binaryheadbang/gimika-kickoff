@@ -297,8 +297,12 @@ onBeforeUnmount(() => {
 
         <SafetySlide v-else-if="slides[active].id === 'k3'" ref="safetySlide" />
 
+        <section v-else-if="slides[active].id === 'thanks'" class="closing-slide slide" aria-labelledby="thanks-title">
+          <h1 id="thanks-title" data-enter>Terima <em>Kasih</em></h1>
+        </section>
+
         <section v-else class="bookend-slide slide" aria-labelledby="closing-title">
-          <h1 id="closing-title" aria-label="Terima Kasih">
+          <h1 id="closing-title" aria-label="Penutup">
             <button type="button" class="bookend-image" aria-label="Kembali ke halaman sebelumnya" @click="advance(-1)">
               <img :src="cover" :alt="'Rapat Koordinasi. ' + project.name + '. Selasa, 22 Desember 2026.'" />
             </button>
