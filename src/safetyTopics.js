@@ -92,7 +92,7 @@ const zeroTargets = [
         title: 'Tanah terbawa roda kendaraan', risk: 'Ekstrim',
         text: 'Roda dump truck dapat membawa tanah dari area kerja ke jalur kendaraan sisi udara.',
         control: 'Periksa dan bersihkan roda sebelum kendaraan meninggalkan area kerja.',
-        illustration: { still: fodTyres, alt: 'Pekerja memeriksa roda dump truck di pos inspeksi.' },
+        illustration: { still: fodTyres, alt: 'Pekerja memeriksa roda dump truck di area konstruksi.' },
       },
     ],
     icon: Search, tone: 'green', preview: 'Benda asing di area pergerakan pesawat',
