@@ -8,7 +8,7 @@ import { additionalMapWork, locations, surveyMethod } from '../deck'
 import { detailImages, locationPhotos } from '../mapImages'
 import { satelliteImage, workSatelliteStyle } from '../satelliteMap'
 
-const photoPinPosition = 0.67
+const photoPinPosition = (point) => point?.id === 'talud-route' ? 0.75 : 0.67
 const workAreas = locations.filter((point) => point.mapArea)
 const mapPins = locations.filter((point) => point.showPin !== false)
 const uDitch = locations.find((point) => point.id === 'u-ditch')
@@ -288,7 +288,7 @@ function moveCamera(point, limitToOverview) {
   const target = { ...targetCamera(point, limitToOverview) }
   if (locationPhotos[point?.id] && mapFrame.value && mapCanvas.value?.offsetWidth) {
     const visibleFraction = mapFrame.value.clientWidth / mapCanvas.value.offsetWidth
-    target.x += (photoPinPosition - 0.5) * visibleFraction
+    target.x += (photoPinPosition(point) - 0.5) * visibleFraction
   }
   if (reduceMotion.matches) {
     Object.assign(camera, target)
@@ -425,7 +425,7 @@ defineExpose({ reset, navigate, resumeAtEnd })
     :aria-labelledby="showMethod ? 'method-sequence-title' : 'map-title'">
     <div class="map-panel">
       <div v-show="!showMethod" class="map-area">
-        <div ref="mapFrame" class="map-frame" :style="{ '--photo-pin-right': `${(1 - photoPinPosition) * 100}%` }">
+        <div ref="mapFrame" class="map-frame" :style="{ '--photo-pin-right': `${(1 - photoPinPosition(selected)) * 100}%` }">
           <div ref="mapCanvas" class="map-canvas" role="group" aria-label="Citra satelit Bandara Soekarno-Hatta">
             <div class="map-land" :style="cameraStyle">
               <img class="map-base" :src="satelliteImage" :style="workSatelliteStyle"
@@ -473,7 +473,8 @@ defineExpose({ reset, navigate, resumeAtEnd })
             </button>
           </div>
           <Transition name="location-photo">
-            <figure v-if="showLocationPhoto && selectedPhoto" class="location-photo" @keydown.esc.stop="dismissLocationPhoto">
+            <figure v-if="showLocationPhoto && selectedPhoto" class="location-photo"
+              :class="{ 'location-photo-talud': selected.id === 'talud-route' }" @keydown.esc.stop="dismissLocationPhoto">
               <img :src="selectedPhoto" :alt="'Foto lokasi ' + selected.name" />
               <figcaption>Foto lokasi · {{ selected.name }}</figcaption>
               <button type="button" aria-label="Tutup foto lokasi" @click="dismissLocationPhoto">
