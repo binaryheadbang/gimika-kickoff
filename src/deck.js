@@ -29,7 +29,7 @@ export const project = {
   airport: 'Bandara Internasional Soekarno-Hatta',
   city: 'Tangerang, Banten',
   spk: 'PJJ.GCK.TAF.0246/TK.11/2026',
-  duration: '12 bulan',
+  duration: '12 bulan (365 hari)',
   contractPeriod: '27 Oktober 2026 – 26 Oktober 2027',
   owner: 'PT Angkasa Pura Indonesia (Persero)',
   contractor: 'PT Sugih Mukti Kancana',
