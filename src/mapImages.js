@@ -9,6 +9,7 @@ import culvertDDetail from './assets/cgk-culvert-d.webp'
 import culvertDStreet from './assets/cgk-culvert-d-street.webp'
 import normalisasiDetail from './assets/cgk-normalisasi-hd.webp'
 import taludDetail from './assets/cgk-talud.webp'
+import taludSite from './assets/cgk-talud-site.webp'
 import uDitchDetail from './assets/cgk-u-ditch.webp'
 import uDitchSite from './assets/cgk-u-ditch-site.webp'
 
@@ -27,5 +28,6 @@ export const locationPhotos = {
   'culvert-b': culvertBStreet,
   'culvert-c': culvertCStreet,
   'culvert-d': culvertDStreet,
+  'talud-route': taludSite,
   'u-ditch': uDitchSite,
 }
